@@ -148,6 +148,7 @@ void ControlManager::increaseFanSpeed() {
         speed_before_boost = current_fan_speed;  // Remember for future boost
         
         Serial.printf("ControlManager: Increase fan speed to %d\n", current_fan_speed);
+        if (manual_change_cb) manual_change_cb();
         
         // Update display immediately
         updateDisplay();
@@ -178,6 +179,7 @@ void ControlManager::decreaseFanSpeed() {
         speed_before_boost = current_fan_speed;  // Remember for future boost
         
         Serial.printf("ControlManager: Decrease fan speed to %d\n", current_fan_speed);
+        if (manual_change_cb) manual_change_cb();
         
         // Update display immediately
         updateDisplay();
@@ -228,6 +230,19 @@ void ControlManager::activateBoost() {
         
         Serial.printf("ControlManager: Boost started - will return to speed %d after 20 minutes\n", speed_before_boost);
     }
+}
+
+void ControlManager::applyScheduledSpeed(uint8_t speed) {
+    if (speed > 3) return;
+    if (boost_timer_active) {
+        Serial.printf("ControlManager: Scheduled speed %d will apply when boost ends\n", speed);
+        speed_before_boost = speed;
+        return;
+    }
+    current_fan_speed = speed;
+    speed_before_boost = speed;
+    updateDisplay();
+    sendFanSpeedCommand(speed);
 }
 
 void ControlManager::setTempProfile(uint8_t profile) {

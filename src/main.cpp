@@ -16,6 +16,7 @@
 
 // Your app modules
 #include "wifi/wifi.h"
+#include <Preferences.h>
 #include "comfoair/comfoair.h"
 #include "comfoair/sensor_data.h"
 #include "comfoair/filter_data.h"
@@ -24,6 +25,7 @@
 #include "screen/screen_manager.h"
 #include "mqtt/mqtt.h"
 #include "ota/ota.h"
+#include "schedule/schedule_manager.h"
 
 #include "time/time_manager.h"
 #include "lvgl.h"
@@ -73,6 +75,8 @@ comfoair::FilterDataManager *filterData = nullptr;
 comfoair::ControlManager *controlMgr = nullptr;
 comfoair::ErrorDataManager *errorData = nullptr;
 comfoair::ScreenManager *screenMgr = nullptr;
+comfoair::ScheduleManager *schedule = nullptr;
+static bool net_services_started = false;
 
 // Track current IO expander GPIO output state
 // V3: maps to TCA9554 output register 0x01 (default 0x0E = backlight+LCD+touch on)
@@ -216,6 +220,28 @@ static void lvgl_flush_cb(lv_display_t *disp, const lv_area_t *area, uint8_t *px
   lv_display_flush_ready(disp);
 }
 
+// Screen orientation: the board's own 180 deg (Rev 4) combined with the user's
+// "turn screen upside down" setting, saved in NVS ("ui"/"flip")
+static bool g_rot180 = false;
+static bool loadFlipSetting() {
+  Preferences p;
+  bool f = false;
+  if (p.begin("ui", true)) { f = p.getBool("flip", false); p.end(); }
+  return f;
+}
+extern "C" bool display_ui_get_flip(void) { return loadFlipSetting(); }
+extern "C" void display_ui_set_flip(bool flip) {
+  Preferences p;
+  if (p.begin("ui", false)) { p.putBool("flip", flip); p.end(); }
+  g_rot180 = (getDisplayRotation() == 2) != flip;
+  lv_display_t *d = lv_display_get_default();
+  if (d) {
+    lv_display_set_rotation(d, g_rot180 ? LV_DISPLAY_ROTATION_180 : LV_DISPLAY_ROTATION_0);
+    lv_obj_invalidate(lv_screen_active());
+  }
+  Serial.printf("Display: turned %s\n", flip ? "upside down (setting on)" : "normal (setting off)");
+}
+
 static void lvgl_touch_read_cb(lv_indev_t *indev, lv_indev_data_t *data) {
   static int16_t last_x = 0;
   static int16_t last_y = 0;
@@ -237,7 +263,7 @@ static void lvgl_touch_read_cb(lv_indev_t *indev, lv_indev_data_t *data) {
     last_touch_seen = now;
     // LVGL 9.1.0's lv_display_set_rotation rotates rendering output but does NOT
     // auto-transform touch input coordinates. Manual flip needed for V4 (180°).
-    if (getDisplayRotation() == 2) {
+    if (g_rot180) {
       last_x = (SCREEN_WIDTH - 1) - x[0];
       last_y = (SCREEN_HEIGHT - 1) - y[0];
     } else {
@@ -529,12 +555,12 @@ void setup() {
         Wire.endTransmission();
         delay(50);  // Let GT911 process
         
-        Serial.println("  Touch test (3s) — tap the screen now...");
+        Serial.println("  Touch check (0.3 s)...");
         unsigned long test_start = millis();
         bool got_touch = false;
         uint8_t last_status = 0xFF;
         int reads = 0;
-        while (millis() - test_start < 3000) {
+        while (millis() - test_start < 300) {  // was 3 s (debug only) - shortened for faster start-up
           Wire.beginTransmission(gt_a);
           Wire.write(0x81); Wire.write(0x4E);
           Wire.endTransmission(false);
@@ -652,9 +678,10 @@ void setup() {
     
     // V4 needs 180° rotation — handle in LVGL, not Arduino_GFX
     // LVGL rotation works correctly with partial rendering (no dark line artifacts)
-    if (getDisplayRotation() == 2) {
+    g_rot180 = (getDisplayRotation() == 2) != loadFlipSetting();
+    if (g_rot180) {
       lv_display_set_rotation(disp, LV_DISPLAY_ROTATION_180);
-      Serial.println("✅ LVGL display rotation set to 180° (V4)");
+      Serial.println("✅ LVGL display rotation set to 180°");
     }
     
     // Create LVGL touch input device (only if touch init succeeded)
@@ -672,6 +699,11 @@ void setup() {
     
     // Initialize GUI
     GUI_init();
+    GUI_schedule_init();  // schedule status button + settings screen
+    GUI_setup_init();     // WiFi picker + screen flip (tap the WiFi icon)
+    // Show the screen now instead of after WiFi/NTP (which can take 20-40 s)
+    GUI_schedule_show_message("Starting - connecting to WiFi...");
+    lv_refr_now(NULL);
     Serial.println("✅ GUI loaded");
     
   } else {
@@ -764,6 +796,14 @@ void setup() {
   
   // Control manager works in both modes (sends commands, doesn't update display directly)
   controlMgr->setup();
+
+  // Evening smoke schedule (settings stored in flash)
+  schedule = new comfoair::ScheduleManager();
+  schedule->setup();
+  schedule->setControlManager(controlMgr);
+  controlMgr->setManualChangeCallback([]() { if (schedule) schedule->onManualSpeedChange(); });
+  if (mqtt) schedule->attachMQTT(mqtt);
+  comfoair::OTA::setContext(schedule, timeMgr, wifi);
   
   // ========================================================================
   // SCREEN MANAGER — pass version-aware IO write function
@@ -900,6 +940,7 @@ void setup() {
     #endif
     
     ota->setup();
+    net_services_started = true;
     
     // TimeManager setup - always needed for NTP time display
     // In remote client mode: NTP only (no device time sync)
@@ -917,6 +958,8 @@ void setup() {
     #else
       Serial.println("Initializing CAN bus without MQTT subscriptions");
       comfo->setup();
+      // No NTP: take the clock from the MVHR so the schedule and night mode work
+      if (timeMgr) timeMgr->setupOffline();
     #endif
   }
 
@@ -996,16 +1039,54 @@ void loop() {
   // ✅ PRIORITY 6: Network services (lower priority)
   if (wifi) wifi->loop();
   
+  // WiFi came up after boot (e.g. router slower than the display after a
+  // power cut): start the network services now instead of never
+  if (!net_services_started && wifi && wifi->isConnected()) {
+    Serial.println("WiFi connected after boot - starting network services");
+    if (mqtt) mqtt->setup();
+    if (ota) ota->setup();
+    if (timeMgr) timeMgr->setup();  // NTP, then pushes the time to the MVHR
+    net_services_started = true;
+  }
+  // Setup access point is up: make the web page available there too
+  if (wifi && wifi->isAPActive() && ota && !ota->isStarted()) {
+    ota->setup();
+  }
+
   // Only process network services if WiFi is connected
   if (wifi && wifi->isConnected()) {
     // MQTT loop (critical in remote client mode)
     if (mqtt) mqtt->loop();
-    
-    if (ota) ota->loop();
-    
-    // TimeManager loop - always needed for time display updates
-    if (timeMgr) timeMgr->loop();
   }
+  if (ota && (wifi->isConnected() || wifi->isAPActive())) ota->loop();
+
+  // Clock display + offline clock from the MVHR (runs with or without WiFi)
+  if (timeMgr) timeMgr->loop();
+
+  // Evening smoke schedule
+  if (schedule) schedule->loop();
+
+#ifdef SCHEDULE_SELFTEST
+  // Bench test: fake the clock around the default 16:30-19:30 window
+  static int st_phase = 0;
+  auto st_set = [](int h, int m, int s) {
+    setenv("TZ", TIMEZONE, 1); tzset();
+    struct tm t = {}; t.tm_year = 2026 - 1900; t.tm_mon = 10; t.tm_mday = 29;
+    t.tm_hour = h; t.tm_min = m; t.tm_sec = s; t.tm_isdst = -1;
+    struct timeval tv = { mktime(&t), 0 }; settimeofday(&tv, nullptr);
+    Serial.printf("SELFTEST: clock set to %02d:%02d:%02d\n", h, m, s);
+  };
+  if (st_phase == 0 && millis() > 12000) { st_set(16, 29, 35); st_phase = 1; }
+  else if (st_phase == 1 && schedule && schedule->smokeActive()) {
+    Serial.printf("SELFTEST: window started - status '%s'\n", schedule->statusText().c_str());
+    st_set(19, 29, 45); st_phase = 2;
+  } else if (st_phase == 2 && schedule && !schedule->smokeActive()) {
+    Serial.printf("SELFTEST: window ended - status '%s'\n", schedule->statusText().c_str());
+    schedule->startSmokeNow(1); st_phase = 3;
+  } else if (st_phase == 3 && schedule && !schedule->smokeActive() && millis() > 150000) {
+    Serial.println("SELFTEST: smoke-now ended - all done"); st_phase = 4;
+  }
+#endif
   
   // Small delay to allow other tasks
   delay(1);

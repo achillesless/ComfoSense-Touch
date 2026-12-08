@@ -20,8 +20,17 @@ public:
     // Callback for when device time is received from CAN bus
     void onDeviceTimeReceived(uint32_t device_seconds);
 
+    // No WiFi/NTP: take the clock from the MVHR over CAN instead
+    void setupOffline();
+    // Set the clock from an outside source (e.g. phone browser) and push it to the MVHR
+    void setClock(time_t utc);
+    bool isSynced() const { return time_synced; }
+
 private:
     bool time_synced;
+    bool offline_mode = false;
+    unsigned long next_device_time_request = 0;
+    void applyTimezone();
     unsigned long last_update;
     unsigned long last_sync_check;
     

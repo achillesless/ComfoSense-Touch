@@ -23,6 +23,12 @@ public:
     void decreaseFanSpeed();
     void activateBoost();  // Activate or extend boost by 20 minutes
     void setTempProfile(uint8_t profile); // 0=NORMAL, 1=HEATING, 2=COOLING
+
+    // Schedule support: set a speed without counting as a manual change.
+    // During an active boost the speed is stored and used when boost ends.
+    void applyScheduledSpeed(uint8_t speed);
+    // Called after a manual +/- on the touchscreen
+    void setManualChangeCallback(void (*cb)()) { manual_change_cb = cb; }
     
     // CAN feedback handlers (called when CAN messages received)
     void updateFanSpeedFromCAN(uint8_t speed);
@@ -37,6 +43,7 @@ public:
 private:
     ComfoAir* comfoair;
     MQTT* mqtt;
+    void (*manual_change_cb)() = nullptr;
     
     // Current state
     uint8_t current_fan_speed;     // 0-3 (actual fan speed)

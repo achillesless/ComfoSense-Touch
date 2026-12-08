@@ -120,6 +120,13 @@ void GUI_event__Dropdown__screen__modedropdown__Ready(lv_event_t* e);
 void GUI_init_fan_speed_display(void);
 void GUI_init_dropdown_styling(void);
 
+// Evening smoke schedule screen (schedule_screen.c)
+void GUI_schedule_init(void);
+void GUI_schedule_update_status(void);
+void GUI_setup_init(void);   // setup screen: WiFi picker, screen flip
+void GUI_setup_open(void);
+void GUI_schedule_show_message(const char* msg);  // e.g. during start-up
+
 // Display refresh functions (for Strategy 5 pattern)
 void GUI_request_display_refresh(void);
 void GUI_process_display_refresh(void);

@@ -4,6 +4,10 @@
 #define WIFI_SSID   "*****"
 #define WIFI_PASS   "*****"
 
+// Optional second network, tried when the first one can't be found
+// #define WIFI_SSID2  "*****"
+// #define WIFI_PASS2  "*****"
+
 
 // ============================================================================
 // MQTT Configuration
@@ -124,3 +128,22 @@
 // Recommended: 0 for comfortable viewing
 #define DIMMING_DEFAULT_BRIGHTNESS 0
 
+// ============================================================================
+// Web page / setup access point
+// ============================================================================
+// The web page (http://comfoesp32.local or the board's IP) asks for this
+// login. If the WiFi network can't be reached for 60 seconds, the board opens
+// its own WiFi network AP_SSID (password = WEB_PASS) at http://192.168.4.1
+#define WEB_USER "admin"
+#define WEB_PASS "change-me-8+"
+#define AP_SSID  "ComfoSense-Setup"
+
+// ============================================================================
+// Evening smoke schedule (defaults - change later on the screen or web page)
+// ============================================================================
+#define SCHEDULE_ENABLED      true
+#define SCHEDULE_NORMAL_LEVEL 1            // everyday speed (0 = Away)
+#define SCHEDULE_SMOKE_LEVEL  0            // speed during the window (0 = Away)
+#define SCHEDULE_START        "16:30"
+#define SCHEDULE_END          "19:30"
+#define SCHEDULE_MONTHS       "10,11,12,1,2,3"

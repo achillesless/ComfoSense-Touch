@@ -28,7 +28,41 @@ void TimeManager::setComfoAir(ComfoAir* comfo_ptr) {
 
 void TimeManager::setup() {
     Serial.println("TimeManager: Starting NTP sync...");
+    offline_mode = false;
     syncTime();
+}
+
+void TimeManager::applyTimezone() {
+    #ifdef TIMEZONE
+        setenv("TZ", TIMEZONE, 1);
+    #else
+        setenv("TZ", "CET-1CEST,M3.5.0,M10.5.0/3", 1);
+    #endif
+    tzset();
+}
+
+void TimeManager::setupOffline() {
+    // No WiFi at boot: read the clock from the MVHR over CAN (retried every minute)
+    applyTimezone();
+    offline_mode = true;
+    next_device_time_request = millis() + 10000;
+    Serial.println("TimeManager: No NTP - will take the clock from the MVHR over CAN");
+}
+
+void TimeManager::setClock(time_t utc) {
+    struct timeval tv = { utc, 0 };
+    settimeofday(&tv, nullptr);
+    applyTimezone();
+    time_synced = true;
+    last_sync_check = millis();
+    struct tm lt;
+    localtime_r(&utc, &lt);
+    Serial.printf("TimeManager: Clock set externally - %04d-%02d-%02d %02d:%02d\n",
+                  lt.tm_year + 1900, lt.tm_mon + 1, lt.tm_mday, lt.tm_hour, lt.tm_min);
+    #if !defined(REMOTE_CLIENT_MODE) || !REMOTE_CLIENT_MODE
+        setDeviceTime(utc);  // keep the MVHR clock in step
+    #endif
+    if (hasDisplay()) updateDisplay();
 }
 
 void TimeManager::syncTime() {
@@ -95,7 +129,12 @@ void TimeManager::syncTime() {
     } else {
         Serial.println(" FAILED");
         Serial.println("TimeManager: NTP sync failed");
-        time_synced = false;
+        // Keep an existing clock (e.g. from the MVHR) rather than dropping it
+        if (!time_synced) {
+            applyTimezone();
+            offline_mode = true;
+            next_device_time_request = millis() + 5000;
+        }
     }
 }
 
@@ -146,6 +185,28 @@ void TimeManager::onDeviceTimeReceived(uint32_t device_seconds) {
         waiting_for_device_time = false;
         
         Serial.println("TimeManager: Processing device time response...");
+
+        // No NTP clock yet: adopt the MVHR clock (same encoding this firmware writes)
+        if (!time_synced) {
+            time_t device_utc = deviceSecondsToTime(device_seconds);
+            struct tm chk;
+            gmtime_r(&device_utc, &chk);
+            if (chk.tm_year > (2020 - 1900)) {
+                struct timeval tv = { device_utc, 0 };
+                settimeofday(&tv, nullptr);
+                applyTimezone();
+                time_synced = true;
+                last_sync_check = millis();
+                struct tm lt;
+                localtime_r(&device_utc, &lt);
+                Serial.printf("TimeManager: Clock taken from MVHR - %04d-%02d-%02d %02d:%02d\n",
+                              lt.tm_year + 1900, lt.tm_mon + 1, lt.tm_mday, lt.tm_hour, lt.tm_min);
+                if (hasDisplay()) updateDisplay();
+            } else {
+                Serial.println("TimeManager: MVHR clock looks invalid - ignoring");
+            }
+            return;
+        }
         
         // ====================================================================
         
@@ -292,6 +353,15 @@ void TimeManager::updateDisplay() {
 }
 
 void TimeManager::loop() {
+    #if !defined(REMOTE_CLIENT_MODE) || !REMOTE_CLIENT_MODE
+    // Offline: keep asking the MVHR for its clock until we have one
+    if (!time_synced && offline_mode && comfoair &&
+        (long)(millis() - next_device_time_request) >= 0) {
+        Serial.println("TimeManager: Requesting clock from MVHR...");
+        comfoair->requestDeviceTime();
+        next_device_time_request = millis() + 60000;
+    }
+    #endif
     if (!time_synced) {
         return;
     }
@@ -318,10 +388,11 @@ void TimeManager::loop() {
     #else
         // In normal mode: Re-sync NTP + device time every 8 hours
         if (now - last_sync_check >= SYNC_CHECK_INTERVAL) {
-            Serial.println("TimeManager: 8 hours elapsed, re-syncing with NTP and device...");
-            syncTime(); // Re-sync with NTP
-            if (time_synced) {
-                checkAndSyncDeviceTime(); // Then check device time
+            if (::WiFi.status() == WL_CONNECTED) {
+                Serial.println("TimeManager: 8 hours elapsed, re-syncing with NTP and device...");
+                syncTime(); // Re-sync with NTP (also checks device time)
+            } else {
+                last_sync_check = now;  // offline: keep the current clock
             }
         }
         
