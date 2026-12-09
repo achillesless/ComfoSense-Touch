@@ -225,8 +225,8 @@ static void lvgl_flush_cb(lv_display_t *disp, const lv_area_t *area, uint8_t *px
 static bool g_rot180 = false;
 static bool loadFlipSetting() {
   Preferences p;
-  bool f = false;
-  if (p.begin("ui", true)) { f = p.getBool("flip", false); p.end(); }
+  bool f = true;   // default: cable side is the top of the picture (Setup can flip it)
+  if (p.begin("ui", true)) { f = p.getBool("flip", true); p.end(); }
   return f;
 }
 extern "C" bool display_ui_get_flip(void) { return loadFlipSetting(); }

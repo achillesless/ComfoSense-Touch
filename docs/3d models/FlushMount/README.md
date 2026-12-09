@@ -11,25 +11,40 @@ It mounts like a smart thermostat. A flat **wall plate** screws to the wall. The
 |---|---|
 | `ComfoSense flush mount.3mf` | All three parts, already laid flat for printing |
 | `flush_shell.stl`, `flush_plate.stl`, `flush_cable_saddle.stl` | The same parts as separate files |
+| `pendant_shell.stl`, `pendant_plate.stl`, `ComfoSense pendant.3mf` | Pendant version that stands on a steel hood on magnets (see below) |
 | `flush_mount.py` | Parametric source. Edit a number and re-run it, for example `python flush_mount.py cable_d=6.5` |
 
 - **Size:** 84.2 × 84.2 mm (same as the glass), and 22.3 mm from the wall to the glass front.
 - **Rim:** a flat face 1.6 mm wide on the sides and bottom (1.2 mm at the top, where the display ribbon is), 0.5 mm behind the glass. From the side you see the shell wall, the 0.5 mm gap (filled by the VHB if you use it), then the 0.7 mm glass edge. To have the rim touch the glass with no tape, run `python flush_mount.py vhb=0 rim_gap=0`.
 
+## Which way is up
+
+**Up is the end with the cable notch in the top wall.** On the board, the green plug is at the bottom and USB-C is on the right-hand side as you face the screen. The firmware assumes this way up (cable side = top of the picture). If you ever mount it cable-down, tap **Setup → Turn screen upside down** once; the setting is saved and touch flips with it.
+
+## Pendant version (stands on a steel hood on magnets)
+
+`python flush_mount.py pendant=1` writes `pendant_shell.stl`, `pendant_plate.stl` and `ComfoSense pendant.3mf` (the saddle is the same as the flush one). It uses the same plate, lips and bottom screws, and stands upright on its bottom edge with the cable going up. The differences:
+
+- The plate has no wall-screw holes. It's just the back cover, cable clamp included.
+- **Six 3 × 3 mm magnets** go into pockets in the **bottom face**, three per side at 29.5, 33.5 and 37.5 mm from centre, beside the two bottom screws. The pockets go 3.1 mm up into the solid bottom ends of the side rails, clear of everything inside, with about 1 mm of plastic behind them. Glue them in flush with CA or epoxy, all the same way round.
+- The bottom face is flat (the bottom-screw heads are countersunk flush), so it stands square. Footprint 84 × 21 mm.
+- 8 × 10 mm magnets don't fit: the rails are only 4.9 mm deep front to back. Six 3 mm magnets will stop it sliding or tipping on the hood, but a tug on the cable will lift it. Add more with `mag_x`, or change the size with `mag_d` / `mag_h`.
+- **Near a range, print in PETG or ASA, not PLA.** PLA starts to soften at about 55 °C. Standard N-grade magnets are fine up to about 80 °C.
+
 ## Parts
 
 - **Wall plate** (52 × 77 mm, 2.4 mm thick): screws to the wall with 3 countersunk screws in a triangle. The top hole is a slot so you can level it before tightening the two lower ones. It carries:
-  - **Cable clamp:** the Cat5e lies in a channel in the plate, and the **cable saddle** screws down over it with 2 screws. A tooth on the saddle and two ridges in the channel bite into the jacket, so a tug on the cable is taken by the plate and the wall screws, not by the wires. The two clamp posts are webbed to the plate's top edge and filleted at the base.
+  - **Cable clamp:** the Cat5e lies in a channel in the plate, and the **cable saddle** screws down over it with 2 screws. A tooth on the saddle and two ridges in the channel bite into the jacket, so a tug on the cable is taken by the plate and the wall screws, not by the wires. The two clamp posts are webbed to the plate's top edge and filleted at the base. (`post_tab=1` adds round pegs on the posts that go up into holes in the shell's top wall, as a second hook. They're off by default: the lips are enough and it prints easier without them.)
   - **Tongue:** along the top edge, the back of the plate is cut away 1.3 mm deep over the top 1.8 mm, so the edge stands off the wall. The shell's lips go behind it.
   - **Blocks:** two blocks near the bottom edge, 24 mm either side of centre, for the shell's locking screws.
   - **Wire channel and plug trough:** a 1.2 mm deep channel down the middle (under the carrier's middle bar) and a plug-wide trough behind the green plug, with chamfered edges.
   - **Two locating pins** for the shell.
 - **Shell** (walls + carrier in one part):
-  - The board screws onto it with 4 M2.5 screws into its standoffs, through bosses that hold it 5.4 mm off the standoffs. The heads go in from the back, in recesses with countersinks.
+  - The board screws onto it with 4 M2.5 screws into its standoffs, through bosses that hold it 5.4 mm off the standoffs. The bosses have a 1.5 mm fillet where they meet the rails. The heads go in from the back, in recesses with countersinks.
   - Solid **rails** down both sides run from the wall to the carrier face, joined to the side walls, and a middle bar crosses between them. The middle bar has slots for the plate's pins and a groove for the wires.
-  - **Lips:** two strips at the back of the top wall, 1.1 mm thick. When the shell is hung, they sit 1.5 mm up behind the plate's tongue, so the top can't pull away from the wall.
+  - **Top hook:** two 1.1 mm lips at the back of the top wall, either side of the cable notch, sit 1.5 mm up behind the plate's tongue, so the top can't pull away from the wall. The lips are flat on the wall side of the part, so they're easy to miss when you look at it.
   - **Locking screws:** two bosses inside the bottom wall take M2.5 × 8 flat heads from underside. They're countersunk so the heads sit flush and only show from below. Each screw threads into the shell and its tip goes into the plate's block, so the bottom can't pull away from the wall and the shell can't be lifted off the tongue.
-  - A **notch** in the top wall, open at the back, for the cable.
+  - A **notch** in the top wall for the cable, open at the back and arched over the cable so it prints cleanly.
   - A USB-C slot (to reflash without taking it apart) and a RESET pin hole in the right-hand wall.
 - **Behind the plug:** 4.9 mm from the plug's back to the plate, 6.1 mm over the trough. Below the plate's bottom edge there's open space down to the shell's bottom wall for wire slack.
 - **VHB is optional.** The hook and screws hold the screen, and the carrier sits flat on the plate, so pressing the touchscreen pushes into the wall, not into the rim. Leave the VHB backing paper on as a spacer if you want a snug look.

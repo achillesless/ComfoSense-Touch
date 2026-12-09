@@ -51,6 +51,7 @@ P = dict(
     rail_in=26.5,        # carrier rails run from here out to the side walls, back to the wall
     screw_clear=2.8,     # M2.5 clearance (carrier to standoffs)
     cbore_d=5.4, cbore_h=2.0,   # recess for the M2.5 head (from the carrier's back face)
+    boss_fillet=1.5,     # fillet where the board-screw bosses meet the rails
     carrier_csk=True,    # 90 deg countersink at the bottom of the recess for flat heads
     # hanging: top hook
     slide=1.9,           # the shell goes on this much high, then drops onto the plate
@@ -78,6 +79,8 @@ P = dict(
     saddle_clear=3.4,
     tap_d=2.7,           # self-tap pilot for M3 into the clamp posts
     post_fillet=1.5,
+    post_tab=False,      # (off: the top-wall lips do the job and it prints easier) round pegs on top of the clamp posts that go up into holes in the shell's top wall
+    post_tab_d=3.6,      # peg diameter; hole is 0.5 bigger
     # wire channel: the 4 conductors pass under the carrier's middle bar
     wire_x0=-6.0, wire_x1=15.5,
     wire_ch_carrier=1.3,
@@ -89,6 +92,11 @@ P = dict(
     # wall screws (#6 / 3.5 mm countersunk)
     ws_d=4.0, ws_csk=8.0,
     ws_top=(0.0, 18.0), ws_bot=(-21.5, -8.0), ws_bot2=(21.5, -8.0), ws_slot=9.0,
+    # pendant version: same plate + shell, no wall screws, magnets in the bottom face so it stands on steel
+    pendant=False,       # python flush_mount.py pendant=1 -> writes pendant_*.stl and 'ComfoSense pendant.3mf'
+    mag_d=3.2, mag_h=3.1,    # pockets for 3 x 3 mm magnets in the bottom face, glued in flush
+    mag_x=(29.5, 33.5, 37.5),    # 3 per side, in the bottom ends of the solid side rails (mirrored)
+    mag_z=-16.6,             # pocket axis height (rails run from the wall face -19.13 to -14.23)
     # access holes in the right-hand wall
     usb_y=-10.7, usb_z=-5.97, usb_w=9.6, usb_h=4.0,
     reset_y=21.8, reset_z=-6.0, reset_d=2.0,
@@ -155,6 +163,7 @@ cable_cz = cable_bot + p.cable_d / 2
 boss_top = cable_bot + p.cable_d - p.squeeze + p.tooth    # saddle plate rests here
 boss_dx = p.cable_d / 2 + 4.5
 cw = p.cable_d / 2 + 0.3                            # half width of the cable channel / notch
+tab_z = (floor_front + boss_top) / 2                # clamp-post hook pegs (axis Z)
 
 # ---------------------------------------------------------------- plate
 def make_plate():
@@ -194,6 +203,9 @@ def make_plate():
             post += ext(foot.offset(off, JoinType.Round), floor_front - 0.01 + i * f / n, floor_front + (i + 1) * f / n)
         m += (post - keep_clear) ^ ext(outline, floor_front - 1, boss_top + 1)
         m -= cyl_z(p.tap_d, floor_front - 1.0, boss_top + 1, bxp, p.clamp_y)
+        # hook peg: round, carries on up out of the post's web into a hole in the shell's top wall
+        if p.post_tab:
+            m += cyl_y(p.post_tab_d, plate_top - 1.0, top_o - 0.1, bxp, tab_z)
 
     # wire channel under the carrier's middle bar, trough behind the plug
     m -= chamfered_pocket(p.wire_x0, p.wire_x1, p.wire_y0, 8.0, floor_front - p.wire_ch_floor, floor_front, p.wire_chamfer)
@@ -209,9 +221,10 @@ def make_plate():
             h += cyl_z(p.ws_d, floor_front - (p.ws_csk - p.ws_d) / 2 - 0.2, floor_front + 0.01, xx, y, p.ws_csk + 0.02)
             h += cyl_z(p.ws_csk + 0.02, floor_front, floor_front + 3, xx, y)
         return h
-    m -= csk(*p.ws_top, slot=p.ws_slot)
-    m -= csk(*p.ws_bot)
-    m -= csk(*p.ws_bot2)
+    if not p.pendant:
+        m -= csk(*p.ws_top, slot=p.ws_slot)
+        m -= csk(*p.ws_bot)
+        m -= csk(*p.ws_bot2)
     return m
 
 # ---------------------------------------------------------------- shell
@@ -230,7 +243,8 @@ def make_shell():
     # lips at the back of the top wall, behind the plate's tongue
     lip_t = p.rebate - 0.2
     for sx in (-1, 1):
-        x0, x1 = sorted((sx * (cw + 1.5), sx * (p.rail_in + 0.01)))
+        lx0 = (boss_dx + p.post_tab_d / 2 + 0.6) if p.post_tab else (cw + 1.5)   # stop short of the pegs, or they clash going on
+        x0, x1 = sorted((sx * lx0, sx * (p.rail_in + 0.01)))
         m += box3(x0, x1, lip_y0, top_i + 0.5, z_wall, z_wall + lip_t)
 
     # bottom screw bosses (threaded) + holes, countersunk on the underside
@@ -246,6 +260,11 @@ def make_shell():
         for sy in (p.standoff_y_top, p.standoff_y_bot):
             x = sx * p.standoff_x
             m += cyl_z(6.5, carrier_front - 0.01, p.standoff_top, x, sy)
+            f, n = p.boss_fillet, max(1, int(round(p.boss_fillet / 0.25)))   # stepped fillet at the base
+            for i in range(n):
+                h = (i + 0.5) * f / n
+                off = f - (f * f - (f - h) ** 2) ** 0.5
+                m += cyl_z(6.5 + 2 * off, carrier_front - 0.01 + i * f / n, carrier_front + (i + 1) * f / n, x, sy)
             m -= cyl_z(p.screw_clear, z_wall - 1, p.standoff_top + 1, x, sy)
             zc = carrier_back + p.cbore_h
             m -= cyl_z(p.cbore_d, z_wall - 1, zc, x, sy)
@@ -266,8 +285,19 @@ def make_shell():
         wedge = CrossSection([_ccw(tri)]).extrude(p.wire_x1 - p.wire_x0).transform(YZX).translate([p.wire_x0, 0, 0])
         m -= wedge if sy > 0 else wedge.mirror([0, 1, 0])
 
-    # cable notch in the top wall, open at the back
-    m -= box3(p.cable_x - cw, p.cable_x + cw, top_i - 1, top_o + 1, z_wall - 1, cable_cz + p.cable_d / 2 + 0.3)
+    # cable notch in the top wall, open at the back, arched over the cable
+    m -= box3(p.cable_x - cw, p.cable_x + cw, top_i - 1, top_o + 1, z_wall - 1, cable_cz)
+    m -= cyl_y(2 * cw, top_i - 1, top_o + 1, p.cable_x, cable_cz)
+    # round holes in the top wall for the clamp-post pegs
+    if p.post_tab:
+        for sx in (-1, 1):
+            m -= cyl_y(p.post_tab_d + 0.5, top_i - 1, top_o + 1, p.cable_x + sx * boss_dx, tab_z)
+
+    # pendant: magnet pockets in the bottom face, into the bottom ends of the side rails
+    if p.pendant:
+        for sx in (-1, 1):
+            for x in p.mag_x:
+                m -= cyl_y(p.mag_d, bot_o - 1, bot_o + p.mag_h, sx * x, p.mag_z)
 
     # right wall: USB-C slot and RESET pin hole
     usb = rrect(p.usb_w, p.usb_h, p.usb_h / 2 - 0.01).extrude(p.wall + 2).transform(YZX)
@@ -339,10 +369,11 @@ if __name__ == '__main__':
     plate, shell, saddle, saddle_asm = build()
     # print orientation: plate and shell on their wall side, saddle with the tooth up
     pp = to_bed(plate); psh = to_bed(shell); ps = to_bed(saddle.mirror([0, 0, 1]))
+    pre, name = ('pendant', 'ComfoSense pendant') if p.pendant else ('flush', 'ComfoSense flush mount')
     for n, m in (('plate', pp), ('shell', psh), ('cable_saddle', ps)):
-        write_stl(m, os.path.join(OUT, f'flush_{n}.stl'))
-    write_3mf([('Shell', psh, (0, 0)), ('Wall plate', pp, (95, 0)), ('Cable saddle', ps, (95, 55))],
-              os.path.join(OUT, 'ComfoSense flush mount.3mf'))
+        write_stl(m, os.path.join(OUT, f'{pre}_{n}.stl'))
+    write_3mf([('Shell', psh, (0, 0)), ('Back plate' if p.pendant else 'Wall plate', pp, (95, 0)), ('Cable saddle', ps, (95, 55))],
+              os.path.join(OUT, name + '.3mf'))
     for n, m in (('plate', plate), ('shell', shell), ('saddle', saddle)):
         bb = np.round(m.bounding_box(), 2)
         print(f'{n:8s} bbox {bb[:3]} .. {bb[3:]}  volume {m.volume()/1000:.1f} cm3  genus {m.genus()}')
