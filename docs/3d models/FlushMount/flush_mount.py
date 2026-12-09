@@ -96,7 +96,9 @@ P = dict(
     pendant=False,       # python flush_mount.py pendant=1 -> writes pendant_*.stl and 'ComfoSense pendant.3mf'
     mag_d=3.2, mag_h=6.1,    # pockets for two stacked 3 x 3 mm magnets each, in the bottom face, glued in flush
     mag_x=(29.5, 33.5, 37.5),    # 3 per side, in the bottom ends of the solid side rails (mirrored)
-    mag_z=-16.6,             # pocket axis height (rails run from the wall face -19.13 to -14.23)
+    mag_z=(-16.6, -12.5),    # pocket rows: back row in the rails (-19.13..-14.23), front row in a block ahead of them
+    mag_single=((33.5, -16.6),),   # (x, z) pockets that take one magnet: a board-screw counterbore sits right above
+    mag_block_gap=0.6,       # plastic in front of the front row; the block stops there, short of the board
     # access holes in the right-hand wall
     usb_y=-10.7, usb_z=-5.97, usb_w=9.6, usb_h=4.0,
     reset_y=21.8, reset_z=-6.0, reset_d=2.0,
@@ -295,9 +297,16 @@ def make_shell():
 
     # pendant: magnet pockets in the bottom face, into the bottom ends of the side rails
     if p.pendant:
+        rows = p.mag_z if isinstance(p.mag_z, (tuple, list)) else (p.mag_z,)
+        zt = max(rows) + p.mag_d / 2 + p.mag_block_gap
         for sx in (-1, 1):
-            for x in p.mag_x:
-                m -= cyl_y(p.mag_d, bot_o - 1, bot_o + p.mag_h, sx * x, p.mag_z)
+            if zt > carrier_front:   # front row sits ahead of the rail: add a solid block for it
+                x0, x1 = sorted((sx * p.rail_in, sx * (ix + 0.5)))
+                m += box3(x0, x1, bot_i - 0.5, bot_o + p.mag_h + 0.8, carrier_front - 0.01, zt) ^ ext(outer_cs, z_wall - 1, z_rim)
+            for z in rows:
+                for x in p.mag_x:
+                    h = 3.1 if (x, z) in tuple(tuple(q) for q in p.mag_single) else p.mag_h
+                    m -= cyl_y(p.mag_d, bot_o - 1, bot_o + h, sx * x, z)
 
     # right wall: USB-C slot and RESET pin hole
     usb = rrect(p.usb_w, p.usb_h, p.usb_h / 2 - 0.01).extrude(p.wall + 2).transform(YZX)

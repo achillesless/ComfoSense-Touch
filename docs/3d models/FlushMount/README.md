@@ -26,9 +26,12 @@ It mounts like a smart thermostat. A flat **wall plate** screws to the wall. The
 `python flush_mount.py pendant=1` writes `pendant_shell.stl`, `pendant_plate.stl` and `ComfoSense pendant.3mf` (the saddle is the same as the flush one). It uses the same plate, lips and bottom screws, and stands upright on its bottom edge with the cable going up. The differences:
 
 - The plate has no wall-screw holes. It's just the back cover, cable clamp included.
-- **Twelve 3 × 3 mm magnets**, stacked two per pocket, go into six pockets in the **bottom face**: three per side at 29.5, 33.5 and 37.5 mm from centre, beside the two bottom screws. The pockets go 6.1 mm up into the solid bottom ends of the side rails, clear of everything inside, with about 0.8 mm of plastic in front and behind. Let each pair snap together first, then glue the pair in flush with CA or epoxy, all pairs the same way round.
-- The bottom face is flat (the bottom-screw heads are countersunk flush), so it stands square. Footprint 84 × 21 mm.
-- 8 × 10 mm magnets don't fit: the rails are only 4.9 mm deep front to back. A stacked pair pulls roughly 1.5× a single magnet, not 2×. It won't slide, but the magnets sit near the back edge, so a pull on the cable toward the back is the weakest direction. Leave a slack loop and tie the cable down a few cm behind the unit. Use `mag_h=3.1` for single magnets, or change `mag_x` / `mag_d`.
+- **Twenty-two 3 × 3 mm magnets** go into **twelve pockets** in the **bottom face**: two rows (back and front) of three per side at 29.5, 33.5 and 37.5 mm from centre, beside the two bottom screws. That doubles the contact area.
+  - The back row sits in the solid bottom ends of the side rails. The front row sits in a solid block added ahead of the rails, which stops 1.5 mm short of the board.
+  - Pockets are 6.1 mm deep and take a **stacked pair**, except the middle back pocket on each side. It takes **one** magnet, because a board-screw counterbore sits right above it.
+  - Every pocket has at least 0.4 mm of plastic around it.
+  - Let each pair snap together first, then glue it in flush with CA or epoxy, all the same way round.
+- 8 × 10 mm magnets don't fit. A stacked pair pulls roughly 1.5× a single magnet, not 2×. The front row puts magnets about 4 mm further from the back edge, which helps against tipping backward. A pull on the cable toward the back is still the weakest direction, so leave a slack loop and tie the cable down a few cm behind the unit. Settings: `mag_z` (rows), `mag_x`, `mag_h` (3.1 for single magnets), `mag_single`.
 - **Near a range, print in PETG or ASA, not PLA.** PLA starts to soften at about 55 °C. Standard N-grade magnets are fine up to about 80 °C.
 
 ## Parts
