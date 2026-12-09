@@ -26,9 +26,9 @@ It mounts like a smart thermostat. A flat **wall plate** screws to the wall. The
 `python flush_mount.py pendant=1` writes `pendant_shell.stl`, `pendant_plate.stl` and `ComfoSense pendant.3mf` (the saddle is the same as the flush one). It uses the same plate, lips and bottom screws, and stands upright on its bottom edge with the cable going up. The differences:
 
 - The plate has no wall-screw holes. It's just the back cover, cable clamp included.
-- **Six 3 × 3 mm magnets** go into pockets in the **bottom face**, three per side at 29.5, 33.5 and 37.5 mm from centre, beside the two bottom screws. The pockets go 3.1 mm up into the solid bottom ends of the side rails, clear of everything inside, with about 1 mm of plastic behind them. Glue them in flush with CA or epoxy, all the same way round.
+- **Twelve 3 × 3 mm magnets**, stacked two per pocket, go into six pockets in the **bottom face**: three per side at 29.5, 33.5 and 37.5 mm from centre, beside the two bottom screws. The pockets go 6.1 mm up into the solid bottom ends of the side rails, clear of everything inside, with about 0.8 mm of plastic in front and behind. Let each pair snap together first, then glue the pair in flush with CA or epoxy, all pairs the same way round.
 - The bottom face is flat (the bottom-screw heads are countersunk flush), so it stands square. Footprint 84 × 21 mm.
-- 8 × 10 mm magnets don't fit: the rails are only 4.9 mm deep front to back. Six 3 mm magnets will stop it sliding or tipping on the hood, but a tug on the cable will lift it. Add more with `mag_x`, or change the size with `mag_d` / `mag_h`.
+- 8 × 10 mm magnets don't fit: the rails are only 4.9 mm deep front to back. A stacked pair pulls roughly 1.5× a single magnet, not 2×. It won't slide, but the magnets sit near the back edge, so a pull on the cable toward the back is the weakest direction. Leave a slack loop and tie the cable down a few cm behind the unit. Use `mag_h=3.1` for single magnets, or change `mag_x` / `mag_d`.
 - **Near a range, print in PETG or ASA, not PLA.** PLA starts to soften at about 55 °C. Standard N-grade magnets are fine up to about 80 °C.
 
 ## Parts

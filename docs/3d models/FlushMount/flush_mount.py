@@ -94,7 +94,7 @@ P = dict(
     ws_top=(0.0, 18.0), ws_bot=(-21.5, -8.0), ws_bot2=(21.5, -8.0), ws_slot=9.0,
     # pendant version: same plate + shell, no wall screws, magnets in the bottom face so it stands on steel
     pendant=False,       # python flush_mount.py pendant=1 -> writes pendant_*.stl and 'ComfoSense pendant.3mf'
-    mag_d=3.2, mag_h=3.1,    # pockets for 3 x 3 mm magnets in the bottom face, glued in flush
+    mag_d=3.2, mag_h=6.1,    # pockets for two stacked 3 x 3 mm magnets each, in the bottom face, glued in flush
     mag_x=(29.5, 33.5, 37.5),    # 3 per side, in the bottom ends of the solid side rails (mirrored)
     mag_z=-16.6,             # pocket axis height (rails run from the wall face -19.13 to -14.23)
     # access holes in the right-hand wall
