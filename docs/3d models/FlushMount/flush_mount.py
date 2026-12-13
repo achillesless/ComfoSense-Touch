@@ -4,9 +4,10 @@ ComfoSense flush wall mount for the Waveshare ESP32-S3-Touch-LCD-4 (Rev 4)
 Bezel-free: the 84.2 mm glass is the whole front, on all four edges.
 Mounts like a smart thermostat:
 
-  plate   - flat plate screwed to the wall (3 screws). Carries the cable
-            clamp, the wire channel and the plug trough. Its top edge is a
-            tongue standing off the wall; near the bottom it has two blocks.
+  plate   - flat plate screwed to the wall (3 screws), only for closing it
+            up: a tongue along the top edge, two blocks at the bottom for
+            the locking screws, a window for the cable saddle, and shallow
+            wire channels.
   shell   - the walls and the board carrier in one part. The board screws
             onto it (4 x M2.5 into the board's standoffs). Tilt it, hook the
             two lips at the back of its top wall behind the plate's tongue,
@@ -14,7 +15,7 @@ Mounts like a smart thermostat:
             bottom wall (0.3 mm gap), so once in it can't shift up or down;
             two M2.5 screws go up through its bottom wall and thread into
             the plate's blocks, pulling them down tight onto the shell.
-  saddle  - cable clamp, 2 x M3 screws into the plate
+  saddle  - cable clamp, 2 x M3 screws from the wall side into the shell's bridge
 
 Coordinates (front view): X right, Y up, Z toward the viewer.
 Z = 0 is the back of the LCD (glass front is at +3.2).
@@ -71,20 +72,20 @@ P = dict(
     set_boss=1.0,        # pad inside the bottom wall so the countersink has wall under it
     block=(21.6, -31.0, -12.4),   # plate block: inner X, top Y, front Z
     pin_d=4.0, pin_clear=0.4, pin_x=20.0, pin_y=0.0,
-    # cable (enters through the shell's top wall, clamped to the plate)
+    # cable: enters through the shell's top wall and is clamped to the shell. The saddle goes on
+    # from the wall side, through a window in the plate, so you can clamp it with the board fitted.
     cable_d=5.5,         # Cat5e outside diameter (measured 5.3-5.5)
     cable_x=0.0,
-    clamp_y=35.0,
-    pocket=1.4,          # cable channel sunk into the plate
+    clamp_y=33.0,        # clamp centre (Y); bridge runs from here up to the top wall
+    bridge_front=-8.0,   # front face of the clamp bridge (board parts start at -4.8 up here)
+    win_gap=0.3,         # saddle window in the plate: clearance on the sides and bottom
+    win_top_gap=0.8,     #   and at the top (more room there for the swing in)
     ridge=0.8,
     squeeze=1.6,
     saddle_t=2.8, tooth=1.0,
     saddle_csk_d=6.0,    # M3 flat-head countersink in the saddle top (0 = plain hole)
     saddle_clear=3.4,
     tap_d=2.7,           # self-tap pilot for M3 into the clamp posts
-    post_fillet=1.5,
-    post_tab=False,      # (off: the top-wall lips do the job and it prints easier) round pegs on top of the clamp posts that go up into holes in the shell's top wall
-    post_tab_d=3.6,      # peg diameter; hole is 0.5 bigger
     # wire channel: the 4 conductors pass under the carrier's middle bar
     wire_x0=-6.0, wire_x1=15.5,
     wire_ch_carrier=1.3,
@@ -96,8 +97,9 @@ P = dict(
     # wall screws (#6 / 3.5 mm countersunk)
     ws_d=4.0, ws_csk=8.0,
     ws_top=(0.0, 18.0), ws_bot=(-21.5, -8.0), ws_bot2=(21.5, -8.0), ws_slot=9.0,
-    # pendant version: same plate + shell, no wall screws, magnets in the bottom face so it stands on steel
-    pendant=False,       # python flush_mount.py pendant=1 -> writes pendant_*.stl and 'ComfoSense pendant.3mf'
+    # one shell for both uses; the back plate comes in two versions that differ only in the wall-screw holes.
+    # The shell always has magnet pockets in its bottom face (leave them empty on a wall).
+    magnets=True,
     mag_d=3.2, mag_h=6.1,    # pockets for two stacked 3 x 3 mm magnets each, in the bottom face, glued in flush
     mag_x=(29.5, 33.5, 37.5),    # 3 per side, in the bottom ends of the solid side rails (mirrored)
     mag_z=(-16.6, -12.5),    # pocket rows: back row in the rails (-19.13..-14.23), front row in a block ahead of them
@@ -165,15 +167,15 @@ block_y0 = boss_y1 + p.block_gap                    # plate block bottom: right 
 plate_y0 = bot_i + p.bot_gap                        # plate bottom edge (everywhere else)
 set_z = (floor_front + p.block[2]) / 2              # bottom screw axis height
 # cable clamp stack (from the plate up)
-cable_bot = floor_front - p.pocket + p.ridge
-cable_cz = cable_bot + p.cable_d / 2
-boss_top = cable_bot + p.cable_d - p.squeeze + p.tooth    # saddle plate rests here
+sad_front = z_wall + p.saddle_t                     # saddle: back flush with the wall, front here
+ridge_top = sad_front + p.cable_d - p.squeeze + p.tooth   # cable squeezed between saddle tooth and ridges
+chan_floor = ridge_top + p.ridge                    # floor of the cable channel in the bridge
+cable_cz = ridge_top - p.cable_d / 2               # cable axis (for the notch in the top wall)
 boss_dx = p.cable_d / 2 + 4.5
 cw = p.cable_d / 2 + 0.3                            # half width of the cable channel / notch
-tab_z = (floor_front + boss_top) / 2                # clamp-post hook pegs (axis Z)
 
 # ---------------------------------------------------------------- plate
-def make_plate():
+def make_plate(wall_screws=True):
     outline = rrect(2 * p.plate_x, plate_top - plate_y0, 1.0, 0, (plate_top + plate_y0) / 2)
     for sx in (-1, 1):   # notches over the shell's screw bosses
         x0, x1 = sorted((sx * (p.set_x - 3.0 - 0.4), sx * (p.plate_x + 1)))
@@ -194,28 +196,11 @@ def make_plate():
         m += b
         m -= cyl_y(p.set_pilot, block_y0 - 1, p.block[1] - 1.0, sx * p.set_x, set_z)   # screw threads in
 
-    # cable channel, ridges, clamp posts
-    m -= box3(p.cable_x - cw, p.cable_x + cw, p.clamp_y - 6, plate_top + 1, floor_front - p.pocket, floor_front + 0.01)
-    for dy in (-2.4, 2.4):
-        r = [(dy - 0.6, floor_front - p.pocket - 0.01), (dy + 0.6, floor_front - p.pocket - 0.01),
-             (dy + 0.25, cable_bot), (dy - 0.25, cable_bot)]
-        m += CrossSection([_ccw(r)]).extrude(2 * cw).transform(YZX).translate([p.cable_x - cw, p.clamp_y, 0])
-    keep_clear = box3(p.cable_x - cw - 0.3, p.cable_x + cw + 0.3, p.clamp_y - 8, top_o + 1, floor_front - 1, boss_top + 1)
-    for sx in (-1, 1):
-        bxp = p.cable_x + sx * boss_dx
-        foot = (CrossSection.circle(3.0).translate([bxp, p.clamp_y])
-                + CrossSection.square([6.0, plate_top - p.clamp_y]).translate([bxp - 3.0, p.clamp_y]))
-        post = ext(foot, floor_front - 0.01, boss_top)
-        f, n = p.post_fillet, max(1, int(round(p.post_fillet / 0.25)))
-        for i in range(n):
-            h = (i + 0.5) * f / n
-            off = f - (f * f - (f - h) ** 2) ** 0.5
-            post += ext(foot.offset(off, JoinType.Round), floor_front - 0.01 + i * f / n, floor_front + (i + 1) * f / n)
-        m += (post - keep_clear) ^ ext(outline, floor_front - 1, boss_top + 1)
-        m -= cyl_z(p.tap_d, floor_front - 1.0, boss_top + 1, bxp, p.clamp_y)
-        # hook peg: round, carries on up out of the post's web into a hole in the shell's top wall
-        if p.post_tab:
-            m += cyl_y(p.post_tab_d, plate_top - 1.0, top_o - 0.1, bxp, tab_z)
+    # window for the cable saddle (it's part of the shell's clamp), and a slot up to the top for the cable
+    L = 2 * boss_dx + 6.0
+    m -= box3(p.cable_x - L / 2 - p.win_gap, p.cable_x + L / 2 + p.win_gap, p.clamp_y - 3.5 - p.win_gap,
+              p.clamp_y + 3.5 + p.win_top_gap, z_wall - 1, floor_front + 1)
+    m -= box3(p.cable_x - cw, p.cable_x + cw, p.clamp_y, plate_top + 1, z_wall - 1, floor_front + 1)
 
     # wire channel under the carrier's middle bar, trough behind the plug
     m -= chamfered_pocket(p.wire_x0, p.wire_x1, p.wire_y0, 8.0, floor_front - p.wire_ch_floor, floor_front, p.wire_chamfer)
@@ -231,7 +216,7 @@ def make_plate():
             h += cyl_z(p.ws_d, floor_front - (p.ws_csk - p.ws_d) / 2 - 0.2, floor_front + 0.01, xx, y, p.ws_csk + 0.02)
             h += cyl_z(p.ws_csk + 0.02, floor_front, floor_front + 3, xx, y)
         return h
-    if not p.pendant:
+    if wall_screws:
         m -= csk(*p.ws_top, slot=p.ws_slot)
         m -= csk(*p.ws_bot)
         m -= csk(*p.ws_bot2)
@@ -253,7 +238,7 @@ def make_shell():
     # lips at the back of the top wall, behind the plate's tongue
     lip_t = p.rebate - 0.2
     for sx in (-1, 1):
-        lx0 = (boss_dx + p.post_tab_d / 2 + 0.6) if p.post_tab else (cw + 1.5)   # stop short of the pegs, or they clash going on
+        lx0 = cw + 1.5
         x0, x1 = sorted((sx * lx0, sx * (p.rail_in + 0.01)))
         m += box3(x0, x1, lip_y0, top_i + 0.5, z_wall, z_wall + lip_t)
 
@@ -298,13 +283,18 @@ def make_shell():
     # cable notch in the top wall, open at the back, arched over the cable
     m -= box3(p.cable_x - cw, p.cable_x + cw, top_i - 1, top_o + 1, z_wall - 1, cable_cz)
     m -= cyl_y(2 * cw, top_i - 1, top_o + 1, p.cable_x, cable_cz)
-    # round holes in the top wall for the clamp-post pegs
-    if p.post_tab:
-        for sx in (-1, 1):
-            m -= cyl_y(p.post_tab_d + 0.5, top_i - 1, top_o + 1, p.cable_x + sx * boss_dx, tab_z)
+    # cable clamp: a bridge across the top between the rails, channel and ridges on its back,
+    # tapped for the saddle's two M3 screws (put in from the wall side)
+    m += box3(-p.rail_in - 0.01, p.rail_in + 0.01, p.clamp_y - 4.5, top_i + 0.5, sad_front, p.bridge_front)
+    m -= box3(p.cable_x - cw, p.cable_x + cw, p.clamp_y - 6, top_i + 0.01, sad_front - 1, chan_floor)
+    for dy in (-2.4, 2.4):
+        r = [(dy - 0.6, chan_floor + 0.01), (dy + 0.6, chan_floor + 0.01), (dy + 0.25, ridge_top), (dy - 0.25, ridge_top)]
+        m += CrossSection([_ccw(r)]).extrude(2 * cw).transform(YZX).translate([p.cable_x - cw, p.clamp_y, 0])
+    for sx in (-1, 1):
+        m -= cyl_z(p.tap_d, sad_front - 1, p.bridge_front - 0.6, p.cable_x + sx * boss_dx, p.clamp_y)
 
-    # pendant: magnet pockets in the bottom face, into the bottom ends of the side rails
-    if p.pendant:
+    # magnet pockets in the bottom face (pendant use), in the side rails and a block ahead of them
+    if p.magnets:
         rows = p.mag_z if isinstance(p.mag_z, (tuple, list)) else (p.mag_z,)
         zt = max(rows) + p.mag_d / 2 + p.mag_block_gap
         for sx in (-1, 1):
@@ -328,7 +318,7 @@ def make_saddle():
     L = 2 * boss_dx + 6.0
     s = ext(rrect(L, 7.0, 2.0), 0, p.saddle_t)
     tooth = [(-0.6, 0.01), (0.6, 0.01), (0.2, -p.tooth), (-0.2, -p.tooth)]   # in (Y, Z)
-    w = p.cable_d + 1.0
+    w = 2 * cw - 0.4                     # tooth fits inside the bridge channel
     s += CrossSection([_ccw(tooth)]).extrude(w).transform(YZX).translate([-w / 2, 0, 0])
     for sx in (-1, 1):
         s -= cyl_z(p.saddle_clear, -2, p.saddle_t + 1, sx * boss_dx, 0)
@@ -379,18 +369,19 @@ def to_bed(m):
 def build():
     plate, shell, saddle = make_plate(), make_shell(), make_saddle()
     plate, shell, saddle = plate.simplify(1e-3), shell.simplify(1e-3), saddle.simplify(1e-3)
-    saddle_asm = saddle.translate([p.cable_x, p.clamp_y, boss_top])
+    saddle_asm = saddle.mirror([0, 0, 1]).translate([p.cable_x, p.clamp_y, sad_front])   # tooth toward the board
     return plate, shell, saddle, saddle_asm
 
 if __name__ == '__main__':
     plate, shell, saddle, saddle_asm = build()
     # print orientation: plate and shell on their wall side, saddle with the tooth up
     pp = to_bed(plate); psh = to_bed(shell); ps = to_bed(saddle.mirror([0, 0, 1]))
-    pre, name = ('pendant', 'ComfoSense pendant') if p.pendant else ('flush', 'ComfoSense flush mount')
-    for n, m in (('plate', pp), ('shell', psh), ('cable_saddle', ps)):
-        write_stl(m, os.path.join(OUT, f'{pre}_{n}.stl'))
-    write_3mf([('Shell', psh, (0, 0)), ('Back plate' if p.pendant else 'Wall plate', pp, (95, 0)), ('Cable saddle', ps, (95, 55))],
-              os.path.join(OUT, name + '.3mf'))
+    pq = to_bed(make_plate(wall_screws=False).simplify(1e-3))
+    for n, m in (('shell', psh), ('back_plate_wall', pp), ('back_plate_pendant', pq), ('cable_saddle', ps)):
+        write_stl(m, os.path.join(OUT, f'{n}.stl'))
+    for name, pl, label in (('ComfoSense wall mount', pp, 'Back plate (wall)'), ('ComfoSense pendant', pq, 'Back plate (pendant)')):
+        write_3mf([('Shell', psh, (0, 0)), (label, pl, (95, 0)), ('Cable saddle', ps, (95, 55))],
+                  os.path.join(OUT, name + '.3mf'))
     for n, m in (('plate', plate), ('shell', shell), ('saddle', saddle)):
         bb = np.round(m.bounding_box(), 2)
         print(f'{n:8s} bbox {bb[:3]} .. {bb[3:]}  volume {m.volume()/1000:.1f} cm3  genus {m.genus()}')
