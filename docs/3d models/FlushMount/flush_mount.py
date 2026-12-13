@@ -4,18 +4,17 @@ ComfoSense flush wall mount for the Waveshare ESP32-S3-Touch-LCD-4 (Rev 4)
 Bezel-free: the 84.2 mm glass is the whole front, on all four edges.
 Mounts like a smart thermostat:
 
-  plate   - flat plate screwed to the wall (3 screws), only for closing it
-            up: a tongue along the top edge, two blocks at the bottom for
-            the locking screws, a window for the cable saddle, and shallow
-            wire channels.
+  plate   - flat plate, with or without 3 wall-screw holes, only for closing
+            it up: a straight top edge with a tongue the shell's lip hooks
+            behind, two blocks at the bottom for the locking screws, and
+            shallow wire channels.
   shell   - the walls and the board carrier in one part. The board screws
-            onto it (4 x M2.5 into the board's standoffs). Tilt it, hook the
-            two lips at the back of its top wall behind the plate's tongue,
-            then swing the bottom in flat. The plate fills the shell to its
-            bottom wall (0.3 mm gap), so once in it can't shift up or down;
-            two M2.5 screws go up through its bottom wall and thread into
-            the plate's blocks, pulling them down tight onto the shell.
-  saddle  - cable clamp, 2 x M3 screws from the wall side into the shell's bridge
+            onto it (4 x M2.5 into the board's standoffs). A bar across it at
+            the bottom of the cable clamp has a lip that hooks behind the
+            plate's straight top edge; tilt it to hook that, swing the bottom
+            in, and two M2.5 screws up through its bottom wall thread into
+            the plate's blocks and pull it tight.
+  saddle  - cable clamp, 2 x M3 screws from the wall side into the shell's clamp block
 
 Coordinates (front view): X right, Y up, Z toward the viewer.
 Z = 0 is the back of the LCD (glass front is at +3.2).
@@ -63,7 +62,8 @@ P = dict(
     hook_e=1.5,          # how far the shell's lips go behind the plate's tongue
     rebate=1.3,          # tongue stands this far off the wall (lip is rebate - 0.2 thick)
     plate_x=26.2,        # plate half width (fits between the carrier rails)
-    plate_top_gap=0.1,   # plate top edge to the shell's top wall when hung
+    plate_top_gap=0.1,   # plate's straight top edge to the shell's hook bar above it
+    bar_h=4.0,           # hook bar across the shell between the rails, at the bottom of the cable clamp
     # hanging: bottom screws (M2.5 flat head, threaded into the shell, tip into the plate block)
     set_x=24.0,          # screw X (mirrored), between the plug and the rails
     set_pilot=2.1,       # self-tap pilot in the plate block (the screw threads in here)
@@ -79,8 +79,6 @@ P = dict(
     clamp_y=33.0,        # clamp centre (Y); bridge runs from here up to the top wall
     bridge_front=-8.0,   # front face of the clamp bridge (board parts start at -4.8 up here)
     clamp_wall=1.2,      # clamp block walls around the saddle pocket
-    win_gap=0.3,         # plate window around the clamp block: clearance on the sides
-    win_bot_gap=0.5,     #   and below it (more room there for the swing in)
     ridge=0.8,
     squeeze=1.6,
     saddle_t=2.8, tooth=1.0,
@@ -160,7 +158,8 @@ floor_front = carrier_back          # plate front face (the carrier sits on it)
 z_wall = floor_front - p.floor      # wall surface
 # plate outline: top edge just under the shell's top wall when hung; bottom edge
 # high enough that the shell's screw bosses pass under it while it goes on high
-plate_top = top_i - p.plate_top_gap
+bar_y0 = p.clamp_y - 3.5 - 0.3 - p.clamp_wall      # bottom of the shell's hook bar (= bottom of the cable clamp)
+plate_top = bar_y0 - p.plate_top_gap                # the plate's straight top edge, just under it
 lip_y0 = plate_top - p.hook_e                       # lower end of the shell's lips
 tongue_y0 = lip_y0 - 0.3                            # rebate starts just below them
 boss_y1 = bot_i + p.set_boss                        # top of the shell's screw pads
@@ -175,7 +174,8 @@ cable_cz = ridge_top - p.cable_d / 2               # cable axis (for the notch i
 boss_dx = p.cable_d / 2 + 4.5
 sad_L = 2 * boss_dx + 6.0                            # saddle length (X); it's 7 mm tall (Y)
 clamp_hx = sad_L / 2 + 0.3 + p.clamp_wall          # clamp block half width
-clamp_y0 = p.clamp_y - 3.5 - 0.3 - p.clamp_wall    # clamp block bottom edge
+clamp_y0 = bar_y0                                   # clamp block bottom edge
+clamp_y1 = p.clamp_y + 3.8 + p.clamp_wall          # clamp block top edge
 cw = p.cable_d / 2 + 0.3                            # half width of the cable channel / notch
 
 # ---------------------------------------------------------------- plate
@@ -200,9 +200,6 @@ def make_plate(wall_screws=True):
         m += b
         m -= cyl_y(p.set_pilot, block_y0 - 1, p.block[1] - 1.0, sx * p.set_x, set_z)   # screw threads in
 
-    # window for the shell's clamp block (it sits flush with the wall), open through the top edge
-    m -= box3(p.cable_x - clamp_hx - p.win_gap, p.cable_x + clamp_hx + p.win_gap, clamp_y0 - p.win_bot_gap,
-              plate_top + 1, z_wall - 1, floor_front + 1)
 
     # wire channel under the carrier's middle bar, trough behind the plug
     m -= chamfered_pocket(p.wire_x0, p.wire_x1, p.wire_y0, 8.0, floor_front - p.wire_ch_floor, floor_front, p.wire_chamfer)
@@ -237,12 +234,11 @@ def make_shell():
     # middle bar across, sitting on the plate
     m += box3(-p.rail_in - 0.01, p.rail_in + 0.01, -6.0, 6.0, carrier_back, carrier_front)
 
-    # lips at the back of the top wall, behind the plate's tongue
+    # hook bar across between the rails at the bottom of the cable clamp, and the lip along its
+    # bottom edge that hangs down behind the plate's straight top edge
     lip_t = p.rebate - 0.2
-    for sx in (-1, 1):
-        lx0 = cw + 1.5
-        x0, x1 = sorted((sx * lx0, sx * (p.rail_in + 0.01)))
-        m += box3(x0, x1, lip_y0, top_i + 0.5, z_wall, z_wall + lip_t)
+    m += box3(-p.rail_in - 0.01, p.rail_in + 0.01, bar_y0, bar_y0 + p.bar_h, z_wall, carrier_front)
+    m += box3(-p.rail_in - 0.01, p.rail_in + 0.01, lip_y0, bar_y0 + 0.01, z_wall, z_wall + lip_t)
 
     # bottom screw pads + clearance holes, countersunk on the underside
     for sx in (-1, 1):
@@ -285,12 +281,11 @@ def make_shell():
     # cable notch in the top wall, open at the back, arched over the cable
     m -= box3(p.cable_x - cw, p.cable_x + cw, top_i - 1, top_o + 1, z_wall - 1, cable_cz)
     m -= cyl_y(2 * cw, top_i - 1, top_o + 1, p.cable_x, cable_cz)
-    # cable clamp: a block only as wide as the saddle, hanging from the top wall and down to the
-    # wall face (through a window in the plate). Pocket for the saddle from the wall side, channel
-    # and ridges, tapped for the saddle's two M3 screws.
-    m += box3(p.cable_x - clamp_hx, p.cable_x + clamp_hx, clamp_y0, top_i + 0.5, z_wall, p.bridge_front)
+    # cable clamp: a block only as wide as the saddle, on top of the hook bar, down to the wall face.
+    # Pocket for the saddle from the wall side, channel and ridges, tapped for the saddle's two M3 screws.
+    m += box3(p.cable_x - clamp_hx, p.cable_x + clamp_hx, clamp_y0, clamp_y1, z_wall, p.bridge_front)
     m -= box3(p.cable_x - sad_L / 2 - 0.3, p.cable_x + sad_L / 2 + 0.3, p.clamp_y - 3.8, p.clamp_y + 3.8, z_wall - 1, sad_front)
-    m -= box3(p.cable_x - cw, p.cable_x + cw, clamp_y0 - 1, top_i + 0.01, z_wall - 1, chan_floor)
+    m -= box3(p.cable_x - cw, p.cable_x + cw, clamp_y0, top_i + 0.01, z_wall - 1, chan_floor)
     for dy in (-2.4, 2.4):
         r = [(dy - 0.6, chan_floor + 0.01), (dy + 0.6, chan_floor + 0.01), (dy + 0.25, ridge_top), (dy - 0.25, ridge_top)]
         m += CrossSection([_ccw(r)]).extrude(2 * cw).transform(YZX).translate([p.cable_x - cw, p.clamp_y, 0])
