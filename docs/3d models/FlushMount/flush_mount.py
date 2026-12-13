@@ -8,10 +8,12 @@ Mounts like a smart thermostat:
             clamp, the wire channel and the plug trough. Its top edge is a
             tongue standing off the wall; near the bottom it has two blocks.
   shell   - the walls and the board carrier in one part. The board screws
-            onto it (4 x M2.5 into the board's standoffs). It goes over the
-            plate a little high, drops down so two lips at the back of its
-            top wall slide behind the plate's tongue, and two M2.5 screws
-            up through its bottom wall into the plate's blocks lock it.
+            onto it (4 x M2.5 into the board's standoffs). Tilt it, hook the
+            two lips at the back of its top wall behind the plate's tongue,
+            then swing the bottom in flat. The plate fills the shell to its
+            bottom wall (0.3 mm gap), so once in it can't shift up or down;
+            two M2.5 screws up through its bottom wall into the plate's
+            blocks hold the bottom to the wall.
   saddle  - cable clamp, 2 x M3 screws into the plate
 
 Coordinates (front view): X right, Y up, Z toward the viewer.
@@ -54,7 +56,9 @@ P = dict(
     boss_fillet=1.5,     # fillet where the board-screw bosses meet the rails
     carrier_csk=True,    # 90 deg countersink at the bottom of the recess for flat heads
     # hanging: top hook
-    slide=1.9,           # the shell goes on this much high, then drops onto the plate
+    bot_gap=0.3,         # plate bottom edge to the shell's bottom wall (print tolerance only)
+    block_gap=0.6,       # plate blocks to the tops of the shell's screw bosses (room for the swing)
+    pin_play=1.0,        # pin slots run this much further down, for the swing
     hook_e=1.5,          # how far the shell's lips go behind the plate's tongue
     rebate=1.3,          # tongue stands this far off the wall (lip is rebate - 0.2 thick)
     plate_x=26.2,        # plate half width (fits between the carrier rails)
@@ -157,7 +161,8 @@ plate_top = top_i - p.plate_top_gap
 lip_y0 = plate_top - p.hook_e                       # lower end of the shell's lips
 tongue_y0 = lip_y0 - 0.3                            # rebate starts just below them
 boss_y1 = bot_i + p.set_boss                        # top of the shell's screw bosses
-block_y0 = boss_y1 + p.slide + 0.1                  # plate block bottom (and plate bottom edge)
+block_y0 = boss_y1 + p.block_gap                    # plate block bottom (above the shell's screw bosses)
+plate_y0 = bot_i + p.bot_gap                        # plate bottom edge (everywhere else)
 set_z = (floor_front + p.block[2]) / 2              # bottom screw axis height
 # cable clamp stack (from the plate up)
 cable_bot = floor_front - p.pocket + p.ridge
@@ -169,7 +174,10 @@ tab_z = (floor_front + boss_top) / 2                # clamp-post hook pegs (axis
 
 # ---------------------------------------------------------------- plate
 def make_plate():
-    outline = rrect(2 * p.plate_x, plate_top - block_y0, 1.0, 0, (plate_top + block_y0) / 2)
+    outline = rrect(2 * p.plate_x, plate_top - plate_y0, 1.0, 0, (plate_top + plate_y0) / 2)
+    for sx in (-1, 1):   # notches over the shell's screw bosses
+        x0, x1 = sorted((sx * (p.set_x - 3.0 - 0.4), sx * (p.plate_x + 1)))
+        outline -= CrossSection.square([x1 - x0, block_y0 - plate_y0 + 1]).translate([x0, plate_y0 - 1])
     m = ext(outline, z_wall, floor_front)
     # top tongue: back face rebated so the shell's lips slide in behind it
     m -= box3(-p.plate_x - 1, p.plate_x + 1, tongue_y0, plate_top + 1, z_wall - 1, z_wall + p.rebate)
@@ -273,10 +281,10 @@ def make_shell():
             if p.carrier_csk:
                 m -= cyl_z(p.cbore_d, zc - 0.01, zc + (p.cbore_d - p.screw_clear) / 2, x, sy, p.screw_clear)
 
-    # slots for the plate's pins (the shell goes on `slide` high, so they run down)
+    # slots for the plate's pins (run a little further down, for the swing in)
     for sx in (-1, 1):
         d = p.pin_d + p.pin_clear
-        sl = rrect(d, d + p.slide, d / 2 - 0.01, sx * p.pin_x, p.pin_y - p.slide / 2)
+        sl = rrect(d, d + p.pin_play, d / 2 - 0.01, sx * p.pin_x, p.pin_y - p.pin_play / 2)
         m -= ext(sl, carrier_back - 1, carrier_front + 1)
 
     # wire channel across the back of the middle bar

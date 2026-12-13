@@ -57,7 +57,7 @@ It mounts like a smart thermostat. A flat **wall plate** screws to the wall. The
 All from the laptop screw kit (flat/countersunk heads), plus wall screws:
 
 - 4 × **M2.5 × 8 flat head** (kit #15), board to shell. Each sits in a 2 mm recess with a 90° countersink, so the head ends up below the carrier's back face. About 2.1 mm of thread goes into the standoff.
-- 2 × **M2.5 × 8 flat head** (kit #15), the locking screws up through the bottom wall. About 3 mm threads into the shell; the tip goes about 2 mm into the plate's block.
+- 2 × **M2.5 × 8 flat head** (kit #15), the locking screws up through the bottom wall. About 3 mm threads into the shell; the tip goes about 3 mm into the plate's block.
 - 2 × **M3 × 6 flat head** (kit #12) for the cable saddle.
 - 3 × **#6 (3.5 mm) countersunk screws** with drywall anchors for the plate.
 
@@ -80,15 +80,15 @@ All from the laptop screw kit (flat/countersunk heads), plus wall screws:
 4. Leave about **10 cm** of the 4 wires below the clamp, enough to hold the screen in front of the wall while you plug in.
 5. Wire VIN, GND, CAN L and CAN H into the green plug **off the board**, then press the plug onto the board (already screwed to the shell).
 6. Route the wires down the plate's centre channel to the plug. Tuck the slack around the clamp at the top, or below the plate's bottom edge.
-7. **Hang it:** hold the screen square to the wall about **2 mm higher** than its final position, push it straight onto the plate (the cable goes into the notch in the top wall), then let it drop. The lips slide down behind the plate's tongue, and the pins drop into their slots.
+7. **Hang it:** tilt the screen, bottom away from the wall, and hook the top on first: the two lips at the back of the top wall go down behind the plate's tongue, and the cable goes into the notch. Then swing the bottom in until it sits flat. The plate fills the shell down to its bottom wall with only 0.3 mm to spare, so once it's in it can't shift up or down and the lips can't come off.
 8. Put the two M2.5 × 8 screws up through the bottom wall until the heads are flush. Don't overtighten: they thread into plastic.
-9. **To remove it:** take out the two bottom screws, lift the screen 2 mm and pull it straight off. Don't pry under the glass.
+9. **To remove it:** take out the two bottom screws, swing the bottom out and lift the top off the tongue. Don't pry under the glass.
 
 ## Not verified
 
-- Heights and the glass thickness come from Waveshare's STEP model, which is an older board revision. The Rev 4 terminal position comes from Waveshare's Rev 4 drawing. The collision checks and the slide-on path pass, but test-fit before the trip.
+- Heights and the glass thickness come from Waveshare's STEP model, which is an older board revision. The Rev 4 terminal position comes from Waveshare's Rev 4 drawing. The collision checks and the tilt-in swing (hooked at the top, swung in from 10° to flat) pass, but test-fit before the trip.
 - The locking screws sit about 4.5 mm off the wall, so you need a slim screwdriver with a long shaft, angled slightly.
 - The clamp's saddle and screw heads come within 4.8 mm of the back of the board at the top centre. On Rev 4 that area is only printed lettering, but check it on the test fit.
 - `cable_d` is set to 5.5 mm (your cable measured 5.3–5.5 mm). Tighten the saddle screws until the saddle seats on its posts. If the cable still slips, raise `squeeze` (default 1.6) in steps of 0.3.
-- If the shell is hard to drop onto the tongue, lower `hook_e` (default 1.5) or raise `slide` (default 1.9) in steps of 0.2.
+- If the bottom won't swing in, raise `bot_gap` (default 0.3) or `block_gap` (default 0.6). If the top is hard to hook, lower `hook_e` (default 1.5).
 - The previous design (box with side snap hooks) is in git history.
