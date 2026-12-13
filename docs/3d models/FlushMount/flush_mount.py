@@ -63,7 +63,6 @@ P = dict(
     rebate=1.3,          # tongue stands this far off the wall (lip is rebate - 0.2 thick)
     plate_x=26.2,        # plate half width (fits between the carrier rails)
     plate_top_gap=0.1,   # plate's straight top edge to the shell's hook bar above it
-    bar_h=4.0,           # hook bar across the shell between the rails, at the bottom of the cable clamp
     # hanging: bottom screws (M2.5 flat head, threaded into the shell, tip into the plate block)
     set_x=24.0,          # screw X (mirrored), between the plug and the rails
     set_pilot=2.1,       # self-tap pilot in the plate block (the screw threads in here)
@@ -173,9 +172,7 @@ chan_floor = ridge_top + p.ridge                    # floor of the cable channel
 cable_cz = ridge_top - p.cable_d / 2               # cable axis (for the notch in the top wall)
 boss_dx = p.cable_d / 2 + 4.5
 sad_L = 2 * boss_dx + 6.0                            # saddle length (X); it's 7 mm tall (Y)
-clamp_hx = sad_L / 2 + 0.3 + p.clamp_wall          # clamp block half width
 clamp_y0 = bar_y0                                   # clamp block bottom edge
-clamp_y1 = p.clamp_y + 3.8 + p.clamp_wall          # clamp block top edge
 cw = p.cable_d / 2 + 0.3                            # half width of the cable channel / notch
 
 # ---------------------------------------------------------------- plate
@@ -234,11 +231,14 @@ def make_shell():
     # middle bar across, sitting on the plate
     m += box3(-p.rail_in - 0.01, p.rail_in + 0.01, -6.0, 6.0, carrier_back, carrier_front)
 
-    # hook bar across between the rails at the bottom of the cable clamp, and the lip along its
-    # bottom edge that hangs down behind the plate's straight top edge
+    # top filled in solid between the rails, from the hook line up to the top wall (to the rails'
+    # depth), and the lip along its bottom edge that hangs down behind the plate's straight top
+    # edge, with a gap where the cable channel runs out of it
     lip_t = p.rebate - 0.2
-    m += box3(-p.rail_in - 0.01, p.rail_in + 0.01, bar_y0, bar_y0 + p.bar_h, z_wall, carrier_front)
-    m += box3(-p.rail_in - 0.01, p.rail_in + 0.01, lip_y0, bar_y0 + 0.01, z_wall, z_wall + lip_t)
+    m += box3(-p.rail_in - 0.01, p.rail_in + 0.01, bar_y0, top_i + 0.5, z_wall, carrier_front)
+    for sx in (-1, 1):
+        x0, x1 = sorted((sx * (p.cable_x + cw), sx * (p.rail_in + 0.01)))
+        m += box3(x0, x1, lip_y0, bar_y0 + 0.01, z_wall, z_wall + lip_t)
 
     # bottom screw pads + clearance holes, countersunk on the underside
     for sx in (-1, 1):
@@ -281,9 +281,10 @@ def make_shell():
     # cable notch in the top wall, open at the back, arched over the cable
     m -= box3(p.cable_x - cw, p.cable_x + cw, top_i - 1, top_o + 1, z_wall - 1, cable_cz)
     m -= cyl_y(2 * cw, top_i - 1, top_o + 1, p.cable_x, cable_cz)
-    # cable clamp: a block only as wide as the saddle, on top of the hook bar, down to the wall face.
-    # Pocket for the saddle from the wall side, channel and ridges, tapped for the saddle's two M3 screws.
-    m += box3(p.cable_x - clamp_hx, p.cable_x + clamp_hx, clamp_y0, clamp_y1, z_wall, p.bridge_front)
+    # cable clamp: in the filled top, plus a raised strip only as big as the saddle (7 mm in Y) for
+    # the channel floor and screw depth. Pocket for the saddle from the wall side, channel and
+    # ridges, tapped for the saddle's two M3 screws.
+    m += box3(p.cable_x - sad_L / 2, p.cable_x + sad_L / 2, p.clamp_y - 3.5, p.clamp_y + 3.5, z_wall, p.bridge_front)   # only 7 mm tall
     m -= box3(p.cable_x - sad_L / 2 - 0.3, p.cable_x + sad_L / 2 + 0.3, p.clamp_y - 3.8, p.clamp_y + 3.8, z_wall - 1, sad_front)
     m -= box3(p.cable_x - cw, p.cable_x + cw, clamp_y0, top_i + 0.01, z_wall - 1, chan_floor)
     for dy in (-2.4, 2.4):
