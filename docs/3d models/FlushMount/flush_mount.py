@@ -285,7 +285,7 @@ def make_shell():
     # cable clamp: in the filled top, plus a raised strip only as big as the saddle (7 mm in Y) for
     # the channel floor and screw depth. Pocket for the saddle from the wall side, channel and
     # ridges, tapped for the saddle's two M3 screws.
-    m += box3(p.cable_x - sad_L / 2, p.cable_x + sad_L / 2, p.clamp_y - 3.5, p.clamp_y + 3.5, z_wall, p.bridge_front)   # only 7 mm tall
+    m += box3(p.cable_x - sad_L / 2, p.cable_x + sad_L / 2, p.clamp_y - 3.5, top_i + 0.5, z_wall, p.bridge_front)   # joined to the top wall
     m -= box3(p.cable_x - sad_L / 2 - 0.3, p.cable_x + sad_L / 2 + 0.3, p.clamp_y - 3.8, p.clamp_y + 3.8, z_wall - 1, sad_front)
     m -= box3(p.cable_x - cw, p.cable_x + cw, clamp_y0, top_i + 0.01, z_wall - 1, chan_floor)
     for dy in (-2.4, 2.4):
