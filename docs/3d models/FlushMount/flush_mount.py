@@ -75,7 +75,7 @@ P = dict(
     # from the wall side, through a window in the plate, so you can clamp it with the board fitted.
     cable_d=5.5,         # Cat5e outside diameter (measured 5.3-5.5)
     cable_x=0.0,
-    clamp_y=33.0,        # clamp centre (Y); bridge runs from here up to the top wall
+    clamp_y=37.1,        # clamp centre (Y): saddle pocket right up against the inside of the top wall (top_i - 3.8)
     bridge_front=-8.0,   # front face of the clamp bridge (board parts start at -4.8 up here)
     clamp_wall=1.2,      # clamp block walls around the saddle pocket
     ridge=0.8,
