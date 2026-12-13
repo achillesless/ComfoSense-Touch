@@ -279,9 +279,6 @@ def make_shell():
         wedge = CrossSection([_ccw(tri)]).extrude(p.wire_x1 - p.wire_x0).transform(YZX).translate([p.wire_x0, 0, 0])
         m -= wedge if sy > 0 else wedge.mirror([0, 1, 0])
 
-    # cable notch in the top wall, open at the back, arched over the cable
-    m -= box3(p.cable_x - cw, p.cable_x + cw, top_i - 1, top_o + 1, z_wall - 1, cable_cz)
-    m -= cyl_y(2 * cw, top_i - 1, top_o + 1, p.cable_x, cable_cz)
     # cable clamp: in the filled top, plus a raised strip only as big as the saddle (7 mm in Y) for
     # the channel floor and screw depth. Pocket for the saddle from the wall side, channel and
     # ridges, tapped for the saddle's two M3 screws.
@@ -293,6 +290,9 @@ def make_shell():
         m += CrossSection([_ccw(r)]).extrude(2 * cw).transform(YZX).translate([p.cable_x - cw, p.clamp_y, 0])
     for sx in (-1, 1):
         m -= cyl_z(p.tap_d, sad_front - 1, p.bridge_front - 0.6, p.cable_x + sx * boss_dx, p.clamp_y)
+    # cable notch in the top wall (cut after the clamp, which runs into the wall), open at the back, arched over the cable
+    m -= box3(p.cable_x - cw, p.cable_x + cw, top_i - 1, top_o + 1, z_wall - 1, cable_cz)
+    m -= cyl_y(2 * cw, top_i - 1, top_o + 1, p.cable_x, cable_cz)
 
     # magnet pockets in the bottom face (pendant use), in the side rails and a block ahead of them
     if p.magnets:
