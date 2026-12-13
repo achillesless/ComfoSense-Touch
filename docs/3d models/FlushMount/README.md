@@ -29,7 +29,7 @@ The glass is the whole front of the unit, on all four edges. Behind it is a shel
 - **Shell** (walls + carrier + cable clamp in one part):
   - The board screws onto it with 4 M2.5 screws into its standoffs, through bosses that hold it 5.4 mm off the standoffs. The bosses have a 1.5 mm fillet where they meet the rails. The heads go in from the back, in recesses with countersinks.
   - Solid **rails** down both sides run from the wall to the carrier face, joined to the side walls, and a middle bar crosses between them. The middle bar has slots for the plate's pins and a groove for the wires.
-  - **Cable clamp:** a bridge across the top, between the rails, with the cable channel and two ridges on its back. The **cable saddle** goes on from the wall side, over the cable, with 2 M3 screws into the bridge. A tooth on the saddle and the ridges bite into the jacket, so a tug on the cable is taken by the shell, not by the wires. The cable stays clamped to the unit when you lift it off. The bridge is 3.2 mm clear of the back of the board.
+  - **Cable clamp:** a block only as wide as the saddle (24 mm), hanging from the top wall under the cable notch and running back to the wall face through a window in the plate. It has a pocket on its back for the **cable saddle**, the cable channel and two ridges. The saddle goes on from the wall side, over the cable, with 2 M3 screws into the block. A tooth on the saddle and the ridges bite into the jacket, so a tug on the cable is taken by the shell, not by the wires. The cable stays clamped to the unit when you lift it off. The block is 3.2 mm clear of the back of the board.
   - **Top hook:** two 1.1 mm lips at the back of the top wall, either side of the cable notch, sit 1.5 mm up behind the plate's tongue, so the top can't pull away. The lips are flat on the wall side of the part, so they're easy to miss when you look at it.
   - **Locking screws:** two M2.5 × 8 flat heads go up from underneath through clearance holes in the bottom wall (thickened by a 1 mm pad there, so the countersink has wall under it). They thread into the plate's blocks, so tightening pulls the plate down hard onto the shell's bottom wall. With the lips behind the tongue and the bottom pulled tight, nothing can shift. The heads sit flush and only show from below.
   - A **notch** in the top wall for the cable, open at the back and arched over the cable so it prints cleanly.
@@ -38,7 +38,7 @@ The glass is the whole front of the unit, on all four edges. Behind it is a shel
 - **Back plate** (52 × 81 mm, 2.4 mm thick), only for closing it up:
   - **Tongue:** along the top edge, the back of the plate is cut away 1.3 mm deep over the top 1.8 mm, so the edge stands off the wall. The shell's lips go behind it.
   - **Blocks:** two blocks at the bottom corners, 24 mm either side of centre, running down to the shell's bottom wall (0.4 mm gap). The locking screws thread into them. Elsewhere the plate's bottom edge is 0.3 mm from the shell's bottom wall.
-  - **Saddle window:** the cable saddle sits in a window near the top, flush with the back, with a slot up to the top edge for the cable.
+  - **Window for the clamp:** a 24 mm wide cut-out in the middle of the top edge, where the shell's clamp block sits flush with the wall. The tongue is either side of it.
   - **Wire channel and plug trough:** a 1.2 mm deep channel down the middle (under the carrier's middle bar) and a plug-wide trough behind the green plug, with chamfered edges.
   - **Two locating pins** for the shell.
   - **Wall version only:** 3 countersunk screw holes in a triangle. The top hole is a slot so you can level the plate before tightening the two lower ones.
@@ -63,14 +63,14 @@ All from the laptop screw kit (flat/countersunk heads), plus wall screws:
 
 - 4 × **M2.5 × 8 flat head** (kit #15), board to shell. Each sits in a 2 mm recess with a 90° countersink, so the head ends up below the carrier's back face. About 2.1 mm of thread goes into the standoff.
 - 2 × **M2.5 × 8 flat head** (kit #15), the locking screws. They pass through 2.6 mm of shell and a 0.4 mm gap, and about 5 mm threads into the plate's block.
-- 2 × **M3 × 8 or × 10 flat head** for the cable saddle. They pass through the 2.8 mm saddle; the holes in the bridge are 7.7 mm deep.
+- 2 × **M3 × 8 or × 10 flat head** for the cable saddle. They pass through the 2.8 mm saddle; the holes in the clamp block are 7.7 mm deep.
 - Wall version: 3 × **#6 (3.5 mm) countersunk screws** with drywall anchors.
 
 ## Printing (Centauri Carbon, 0.6 mm nozzle)
 
 - PETG or PLA, 0.3 mm layers, 3 walls, 20 % infill.
 - **Back plate:** wall side down, no supports. The tongue along the top edge is a short 1.8 mm overhang.
-- **Shell:** wall side down (the rim face up). The rails, pads and lips print from the bed. The middle bar is a 53 mm bridge, 2.4 mm above the bed, and the clamp bridge is a 53 mm bridge 2.8 mm up: try them without supports; if your bridging sags, turn on supports for those areas only.
+- **Shell:** wall side down (the rim face up). The rails, pads and lips print from the bed. The middle bar is a 53 mm bridge, 2.4 mm above the bed: try it without supports; if your bridging sags, turn on supports for that area only. The clamp block stands on the bed; the roof of its saddle pocket is a 22 mm bridge.
 - **Saddle:** tooth up.
 - **Test fit first:**
   1. Screw the board onto the shell and check nothing touches.
@@ -80,7 +80,7 @@ All from the laptop screw kit (flat/countersunk heads), plus wall screws:
 ## Installing on site
 
 1. **Wall version:** screw the back plate to the wall, below where the cable comes down. Put the top screw in first, level the plate on its slot, then fit the two lower screws.
-2. With the board already screwed to the shell, lay the cable down through the notch in the top wall and into the channel in the clamp bridge. Put the saddle over it from the back, tooth toward the cable, and screw it down until it seats on the bridge.
+2. With the board already screwed to the shell, lay the cable down through the notch in the top wall and into the channel in the clamp block. Put the saddle in its pocket over the cable, tooth toward the cable, and screw it down until it seats.
 3. Strip the jacket just below the saddle. Cut the 4 unused conductors short, or double them up on VIN and GND.
 4. Wire VIN, GND, CAN L and CAN H into the green plug **off the board**, then press the plug onto the board. Run the wires down the middle under the middle bar.
 5. **Hang it:** tilt the screen, bottom away from the wall, and hook the top on first: the two lips at the back of the top wall go down behind the plate's tongue. Then swing the bottom in until it sits flat. The plate fills the shell down to its bottom wall with only 0.3 mm to spare, so once it's in it can't shift up or down.
@@ -91,6 +91,6 @@ All from the laptop screw kit (flat/countersunk heads), plus wall screws:
 
 - Heights and the glass thickness come from Waveshare's STEP model, which is an older board revision. The Rev 4 terminal position comes from Waveshare's Rev 4 drawing. The collision checks, board clearance and the tilt-in swing (hooked at the top, swung in from 10° to flat, saddle included) pass, but test-fit first.
 - The locking screws sit about 4.5 mm off the wall, so you need a slim screwdriver with a long shaft, angled slightly.
-- `cable_d` is set to 5.5 mm (your cable measured 5.3–5.5 mm). Tighten the saddle screws until the saddle seats on the bridge. If the cable still slips, raise `squeeze` (default 1.6) in steps of 0.3.
+- `cable_d` is set to 5.5 mm (your cable measured 5.3–5.5 mm). Tighten the saddle screws until the saddle seats in its pocket. If the cable still slips, raise `squeeze` (default 1.6) in steps of 0.3.
 - If the bottom won't swing in, raise `bot_gap` (default 0.3) or `block_gap` (default 0.4). If the top is hard to hook, lower `hook_e` (default 1.5).
 - Earlier designs (plate-mounted clamp, drop-on hang, box with side snap hooks) are in git history.

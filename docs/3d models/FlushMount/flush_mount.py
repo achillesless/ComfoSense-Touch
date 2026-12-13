@@ -78,8 +78,9 @@ P = dict(
     cable_x=0.0,
     clamp_y=33.0,        # clamp centre (Y); bridge runs from here up to the top wall
     bridge_front=-8.0,   # front face of the clamp bridge (board parts start at -4.8 up here)
-    win_gap=0.3,         # saddle window in the plate: clearance on the sides and bottom
-    win_top_gap=0.8,     #   and at the top (more room there for the swing in)
+    clamp_wall=1.2,      # clamp block walls around the saddle pocket
+    win_gap=0.3,         # plate window around the clamp block: clearance on the sides
+    win_bot_gap=0.5,     #   and below it (more room there for the swing in)
     ridge=0.8,
     squeeze=1.6,
     saddle_t=2.8, tooth=1.0,
@@ -172,6 +173,9 @@ ridge_top = sad_front + p.cable_d - p.squeeze + p.tooth   # cable squeezed betwe
 chan_floor = ridge_top + p.ridge                    # floor of the cable channel in the bridge
 cable_cz = ridge_top - p.cable_d / 2               # cable axis (for the notch in the top wall)
 boss_dx = p.cable_d / 2 + 4.5
+sad_L = 2 * boss_dx + 6.0                            # saddle length (X); it's 7 mm tall (Y)
+clamp_hx = sad_L / 2 + 0.3 + p.clamp_wall          # clamp block half width
+clamp_y0 = p.clamp_y - 3.5 - 0.3 - p.clamp_wall    # clamp block bottom edge
 cw = p.cable_d / 2 + 0.3                            # half width of the cable channel / notch
 
 # ---------------------------------------------------------------- plate
@@ -196,11 +200,9 @@ def make_plate(wall_screws=True):
         m += b
         m -= cyl_y(p.set_pilot, block_y0 - 1, p.block[1] - 1.0, sx * p.set_x, set_z)   # screw threads in
 
-    # window for the cable saddle (it's part of the shell's clamp), and a slot up to the top for the cable
-    L = 2 * boss_dx + 6.0
-    m -= box3(p.cable_x - L / 2 - p.win_gap, p.cable_x + L / 2 + p.win_gap, p.clamp_y - 3.5 - p.win_gap,
-              p.clamp_y + 3.5 + p.win_top_gap, z_wall - 1, floor_front + 1)
-    m -= box3(p.cable_x - cw, p.cable_x + cw, p.clamp_y, plate_top + 1, z_wall - 1, floor_front + 1)
+    # window for the shell's clamp block (it sits flush with the wall), open through the top edge
+    m -= box3(p.cable_x - clamp_hx - p.win_gap, p.cable_x + clamp_hx + p.win_gap, clamp_y0 - p.win_bot_gap,
+              plate_top + 1, z_wall - 1, floor_front + 1)
 
     # wire channel under the carrier's middle bar, trough behind the plug
     m -= chamfered_pocket(p.wire_x0, p.wire_x1, p.wire_y0, 8.0, floor_front - p.wire_ch_floor, floor_front, p.wire_chamfer)
@@ -283,10 +285,12 @@ def make_shell():
     # cable notch in the top wall, open at the back, arched over the cable
     m -= box3(p.cable_x - cw, p.cable_x + cw, top_i - 1, top_o + 1, z_wall - 1, cable_cz)
     m -= cyl_y(2 * cw, top_i - 1, top_o + 1, p.cable_x, cable_cz)
-    # cable clamp: a bridge across the top between the rails, channel and ridges on its back,
-    # tapped for the saddle's two M3 screws (put in from the wall side)
-    m += box3(-p.rail_in - 0.01, p.rail_in + 0.01, p.clamp_y - 4.5, top_i + 0.5, sad_front, p.bridge_front)
-    m -= box3(p.cable_x - cw, p.cable_x + cw, p.clamp_y - 6, top_i + 0.01, sad_front - 1, chan_floor)
+    # cable clamp: a block only as wide as the saddle, hanging from the top wall and down to the
+    # wall face (through a window in the plate). Pocket for the saddle from the wall side, channel
+    # and ridges, tapped for the saddle's two M3 screws.
+    m += box3(p.cable_x - clamp_hx, p.cable_x + clamp_hx, clamp_y0, top_i + 0.5, z_wall, p.bridge_front)
+    m -= box3(p.cable_x - sad_L / 2 - 0.3, p.cable_x + sad_L / 2 + 0.3, p.clamp_y - 3.8, p.clamp_y + 3.8, z_wall - 1, sad_front)
+    m -= box3(p.cable_x - cw, p.cable_x + cw, clamp_y0 - 1, top_i + 0.01, z_wall - 1, chan_floor)
     for dy in (-2.4, 2.4):
         r = [(dy - 0.6, chan_floor + 0.01), (dy + 0.6, chan_floor + 0.01), (dy + 0.25, ridge_top), (dy - 0.25, ridge_top)]
         m += CrossSection([_ccw(r)]).extrude(2 * cw).transform(YZX).translate([p.cable_x - cw, p.clamp_y, 0])
@@ -315,8 +319,7 @@ def make_shell():
 
 # ---------------------------------------------------------------- saddle
 def make_saddle():
-    L = 2 * boss_dx + 6.0
-    s = ext(rrect(L, 7.0, 2.0), 0, p.saddle_t)
+    s = ext(rrect(sad_L, 7.0, 2.0), 0, p.saddle_t)
     tooth = [(-0.6, 0.01), (0.6, 0.01), (0.2, -p.tooth), (-0.2, -p.tooth)]   # in (Y, Z)
     w = 2 * cw - 0.4                     # tooth fits inside the bridge channel
     s += CrossSection([_ccw(tooth)]).extrude(w).transform(YZX).translate([-w / 2, 0, 0])
