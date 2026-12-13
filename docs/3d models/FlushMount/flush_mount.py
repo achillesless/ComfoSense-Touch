@@ -86,6 +86,7 @@ P = dict(
     tap_d=2.7,           # self-tap pilot for M3 into the clamp posts
     # wire channel: the 4 conductors pass under the carrier's middle bar
     wire_x0=-6.0, wire_x1=15.5,
+    wire_y1=12.5,        # top end of the wire channel: 6.5 mm above the middle bar, 1.5 mm short of the top wall-screw countersink
     wire_ch_carrier=1.3,
     wire_ch_floor=1.2,
     wire_y0=-30.0,
@@ -199,7 +200,7 @@ def make_plate(wall_screws=True):
 
 
     # wire channel under the carrier's middle bar, trough behind the plug
-    m -= chamfered_pocket(p.wire_x0, p.wire_x1, p.wire_y0, 8.0, floor_front - p.wire_ch_floor, floor_front, p.wire_chamfer)
+    m -= chamfered_pocket(p.wire_x0, p.wire_x1, p.wire_y0, p.wire_y1, floor_front - p.wire_ch_floor, floor_front, p.wire_chamfer)
     if p.plug_trough:
         t = p.plug_trough
         m -= chamfered_pocket(t[0], t[1], t[2], t[3], floor_front - p.wire_ch_floor, floor_front, p.wire_chamfer)
