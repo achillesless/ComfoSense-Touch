@@ -39,17 +39,17 @@ It mounts like a smart thermostat. A flat **wall plate** screws to the wall. The
 - **Wall plate** (52 × 77 mm, 2.4 mm thick): screws to the wall with 3 countersunk screws in a triangle. The top hole is a slot so you can level it before tightening the two lower ones. It carries:
   - **Cable clamp:** the Cat5e lies in a channel in the plate, and the **cable saddle** screws down over it with 2 screws. A tooth on the saddle and two ridges in the channel bite into the jacket, so a tug on the cable is taken by the plate and the wall screws, not by the wires. The two clamp posts are webbed to the plate's top edge and filleted at the base. (`post_tab=1` adds round pegs on the posts that go up into holes in the shell's top wall, as a second hook. They're off by default: the lips are enough and it prints easier without them.)
   - **Tongue:** along the top edge, the back of the plate is cut away 1.3 mm deep over the top 1.8 mm, so the edge stands off the wall. The shell's lips go behind it.
-  - **Blocks:** two blocks near the bottom edge, 24 mm either side of centre, for the shell's locking screws.
+  - **Blocks:** two blocks at the bottom corners, 24 mm either side of centre, running right down to the shell's bottom wall (0.4 mm gap). The locking screws thread into them.
   - **Wire channel and plug trough:** a 1.2 mm deep channel down the middle (under the carrier's middle bar) and a plug-wide trough behind the green plug, with chamfered edges.
   - **Two locating pins** for the shell.
 - **Shell** (walls + carrier in one part):
   - The board screws onto it with 4 M2.5 screws into its standoffs, through bosses that hold it 5.4 mm off the standoffs. The bosses have a 1.5 mm fillet where they meet the rails. The heads go in from the back, in recesses with countersinks.
   - Solid **rails** down both sides run from the wall to the carrier face, joined to the side walls, and a middle bar crosses between them. The middle bar has slots for the plate's pins and a groove for the wires.
   - **Top hook:** two 1.1 mm lips at the back of the top wall, either side of the cable notch, sit 1.5 mm up behind the plate's tongue, so the top can't pull away from the wall. The lips are flat on the wall side of the part, so they're easy to miss when you look at it.
-  - **Locking screws:** two bosses inside the bottom wall take M2.5 × 8 flat heads from underside. They're countersunk so the heads sit flush and only show from below. Each screw threads into the shell and its tip goes into the plate's block, so the bottom can't pull away from the wall and the shell can't be lifted off the tongue.
+  - **Locking screws:** two M2.5 × 8 flat heads go up from underside through clearance holes in the bottom wall (thickened by a 1 mm pad there, so the countersink has wall under it). They thread into the plate's blocks, so tightening pulls the plate down hard onto the shell's bottom wall. The top lips are behind the tongue and the bottom is pulled tight, so nothing can shift. The heads sit flush and only show from below.
   - A **notch** in the top wall for the cable, open at the back and arched over the cable so it prints cleanly.
   - A USB-C slot (to reflash without taking it apart) and a RESET pin hole in the right-hand wall.
-- **Behind the plug:** 4.9 mm from the plug's back to the plate, 6.1 mm over the trough. Below the plate's bottom edge there's open space down to the shell's bottom wall for wire slack.
+- **Behind the plug:** 4.9 mm from the plug's back to the plate, 6.1 mm over the trough. The plate now goes all the way down, so tuck the wire slack around the clamp at the top.
 - **VHB is optional.** The hook and screws hold the screen, and the carrier sits flat on the plate, so pressing the touchscreen pushes into the wall, not into the rim. Leave the VHB backing paper on as a spacer if you want a snug look.
 
 ## Hardware
@@ -57,7 +57,7 @@ It mounts like a smart thermostat. A flat **wall plate** screws to the wall. The
 All from the laptop screw kit (flat/countersunk heads), plus wall screws:
 
 - 4 × **M2.5 × 8 flat head** (kit #15), board to shell. Each sits in a 2 mm recess with a 90° countersink, so the head ends up below the carrier's back face. About 2.1 mm of thread goes into the standoff.
-- 2 × **M2.5 × 8 flat head** (kit #15), the locking screws up through the bottom wall. About 3 mm threads into the shell; the tip goes about 3 mm into the plate's block.
+- 2 × **M2.5 × 8 flat head** (kit #15), the locking screws. They pass through 2.6 mm of shell and a 0.4 mm gap, and about 5 mm threads into the plate's block.
 - 2 × **M3 × 6 flat head** (kit #12) for the cable saddle.
 - 3 × **#6 (3.5 mm) countersunk screws** with drywall anchors for the plate.
 
@@ -79,7 +79,7 @@ All from the laptop screw kit (flat/countersunk heads), plus wall screws:
 3. Strip the jacket just below the saddle. Cut the 4 unused conductors short, or double them up on VIN and GND.
 4. Leave about **10 cm** of the 4 wires below the clamp, enough to hold the screen in front of the wall while you plug in.
 5. Wire VIN, GND, CAN L and CAN H into the green plug **off the board**, then press the plug onto the board (already screwed to the shell).
-6. Route the wires down the plate's centre channel to the plug. Tuck the slack around the clamp at the top, or below the plate's bottom edge.
+6. Route the wires down the plate's centre channel to the plug. Tuck the slack around the clamp at the top.
 7. **Hang it:** tilt the screen, bottom away from the wall, and hook the top on first: the two lips at the back of the top wall go down behind the plate's tongue, and the cable goes into the notch. Then swing the bottom in until it sits flat. The plate fills the shell down to its bottom wall with only 0.3 mm to spare, so once it's in it can't shift up or down and the lips can't come off.
 8. Put the two M2.5 × 8 screws up through the bottom wall until the heads are flush. Don't overtighten: they thread into plastic.
 9. **To remove it:** take out the two bottom screws, swing the bottom out and lift the top off the tongue. Don't pry under the glass.

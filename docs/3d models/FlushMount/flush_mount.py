@@ -12,8 +12,8 @@ Mounts like a smart thermostat:
             two lips at the back of its top wall behind the plate's tongue,
             then swing the bottom in flat. The plate fills the shell to its
             bottom wall (0.3 mm gap), so once in it can't shift up or down;
-            two M2.5 screws up through its bottom wall into the plate's
-            blocks hold the bottom to the wall.
+            two M2.5 screws go up through its bottom wall and thread into
+            the plate's blocks, pulling them down tight onto the shell.
   saddle  - cable clamp, 2 x M3 screws into the plate
 
 Coordinates (front view): X right, Y up, Z toward the viewer.
@@ -57,7 +57,7 @@ P = dict(
     carrier_csk=True,    # 90 deg countersink at the bottom of the recess for flat heads
     # hanging: top hook
     bot_gap=0.3,         # plate bottom edge to the shell's bottom wall (print tolerance only)
-    block_gap=0.6,       # plate blocks to the tops of the shell's screw bosses (room for the swing)
+    block_gap=0.4,       # plate blocks to the shell's screw pads (room for the swing; the screws pull it shut)
     pin_play=1.0,        # pin slots run this much further down, for the swing
     hook_e=1.5,          # how far the shell's lips go behind the plate's tongue
     rebate=1.3,          # tongue stands this far off the wall (lip is rebate - 0.2 thick)
@@ -65,10 +65,10 @@ P = dict(
     plate_top_gap=0.1,   # plate top edge to the shell's top wall when hung
     # hanging: bottom screws (M2.5 flat head, threaded into the shell, tip into the plate block)
     set_x=24.0,          # screw X (mirrored), between the plug and the rails
-    set_pilot=2.1,       # self-tap pilot in the shell
-    set_hole=2.8,        # clearance hole in the plate block
+    set_pilot=2.1,       # self-tap pilot in the plate block (the screw threads in here)
+    set_hole=2.8,        # clearance hole through the shell's bottom wall
     set_csk=4.9,         # countersink on the shell's underside (head flush)
-    set_boss=2.5,        # boss inside the bottom wall: wall + boss = thread length
+    set_boss=1.0,        # pad inside the bottom wall so the countersink has wall under it
     block=(21.6, -31.0, -12.4),   # plate block: inner X, top Y, front Z
     pin_d=4.0, pin_clear=0.4, pin_x=20.0, pin_y=0.0,
     # cable (enters through the shell's top wall, clamped to the plate)
@@ -160,8 +160,8 @@ z_wall = floor_front - p.floor      # wall surface
 plate_top = top_i - p.plate_top_gap
 lip_y0 = plate_top - p.hook_e                       # lower end of the shell's lips
 tongue_y0 = lip_y0 - 0.3                            # rebate starts just below them
-boss_y1 = bot_i + p.set_boss                        # top of the shell's screw bosses
-block_y0 = boss_y1 + p.block_gap                    # plate block bottom (above the shell's screw bosses)
+boss_y1 = bot_i + p.set_boss                        # top of the shell's screw pads
+block_y0 = boss_y1 + p.block_gap                    # plate block bottom: right down on the pads
 plate_y0 = bot_i + p.bot_gap                        # plate bottom edge (everywhere else)
 set_z = (floor_front + p.block[2]) / 2              # bottom screw axis height
 # cable clamp stack (from the plate up)
@@ -192,7 +192,7 @@ def make_plate():
         x0, x1 = sorted((sx * p.block[0], sx * p.plate_x))
         b = box3(x0, x1, block_y0, p.block[1], floor_front - 0.01, p.block[2])
         m += b
-        m -= cyl_y(p.set_hole, block_y0 - 1, p.block[1] - 1.0, sx * p.set_x, set_z)
+        m -= cyl_y(p.set_pilot, block_y0 - 1, p.block[1] - 1.0, sx * p.set_x, set_z)   # screw threads in
 
     # cable channel, ridges, clamp posts
     m -= box3(p.cable_x - cw, p.cable_x + cw, p.clamp_y - 6, plate_top + 1, floor_front - p.pocket, floor_front + 0.01)
@@ -257,13 +257,13 @@ def make_shell():
         x0, x1 = sorted((sx * lx0, sx * (p.rail_in + 0.01)))
         m += box3(x0, x1, lip_y0, top_i + 0.5, z_wall, z_wall + lip_t)
 
-    # bottom screw bosses (threaded) + holes, countersunk on the underside
+    # bottom screw pads + clearance holes, countersunk on the underside
     for sx in (-1, 1):
         x = sx * p.set_x
         m += box3(x - 3.0, x + 3.0, bot_i - 0.5, boss_y1, z_wall, set_z + 2.6)
-        m -= cyl_y(p.set_pilot, bot_o - 1, boss_y1 + 1, x, set_z)
-        dc = (p.set_csk - p.set_pilot) / 2
-        m -= cyl_y(p.set_csk, bot_o - 0.01, bot_o + dc, x, set_z, p.set_pilot)
+        m -= cyl_y(p.set_hole, bot_o - 1, boss_y1 + 1, x, set_z)          # clearance: tightening pulls the block down onto the pad
+        dc = (p.set_csk - p.set_hole) / 2
+        m -= cyl_y(p.set_csk, bot_o - 0.01, bot_o + dc, x, set_z, p.set_hole)
 
     # standoff bosses, screw holes, recesses for the heads (from the back)
     for sx in (-1, 1):
