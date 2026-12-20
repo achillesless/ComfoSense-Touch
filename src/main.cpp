@@ -216,6 +216,8 @@ static void init_expander() {
 // "turn screen upside down" setting, saved in NVS ("ui"/"flip")
 static bool g_rot180 = false;
 
+static uint32_t lvgl_tick_cb(void) { return millis(); }
+
 // LVGL flush callback
 // LVGL 9.1's lv_display_set_rotation does not rotate the rendered pixels, so
 // 180 deg is done here: reverse the block (stride == width, LV_DRAW_BUF_STRIDE_ALIGN 1)
@@ -675,7 +677,10 @@ void setup() {
     
     // Initialize LVGL
     lv_init();
-    
+    // LVGL 9 has no clock of its own: without this, lv_timer_create() timers
+    // (WiFi scan poll, setup/schedule status refresh) never fire
+    lv_tick_set_cb(lvgl_tick_cb);
+
     // Create LVGL display
     lv_display_t *disp = lv_display_create(SCREEN_WIDTH, SCREEN_HEIGHT);
     lv_display_set_flush_cb(disp, lvgl_flush_cb);
@@ -694,6 +699,7 @@ void setup() {
       lv_indev_t *indev = lv_indev_create();
       lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
       lv_indev_set_read_cb(indev, lvgl_touch_read_cb);
+      lv_timer_pause(lv_indev_get_read_timer(indev));  // touch stays polled from loop() every 5 ms
       global_touch_indev = indev;
       Serial.println("✅ LVGL touch input registered");
     } else {
