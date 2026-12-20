@@ -309,7 +309,7 @@ namespace comfoair {
               Serial.printf("  Sending command to MVHR\n");
 
               this->last_fan_speed_command_time = now;
-              return this->comfoMessage.sendCommand(otherBuf);
+              this->comfoMessage.sendCommand(otherBuf);
             }
           });
           
