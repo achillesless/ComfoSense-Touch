@@ -17,6 +17,7 @@
 // Your app modules
 #include "wifi/wifi.h"
 #include <Preferences.h>
+#include <algorithm>
 #include "comfoair/comfoair.h"
 #include "comfoair/sensor_data.h"
 #include "comfoair/filter_data.h"
@@ -211,18 +212,27 @@ static void init_expander() {
   }
 }
 
-// LVGL flush callback
-static void lvgl_flush_cb(lv_display_t *disp, const lv_area_t *area, uint8_t *px_map) {
-  uint32_t w = (area->x2 - area->x1 + 1);
-  uint32_t h = (area->y2 - area->y1 + 1);
-  
-  gfx->draw16bitRGBBitmap(area->x1, area->y1, (uint16_t *)px_map, w, h);
-  lv_display_flush_ready(disp);
-}
-
 // Screen orientation: the board's own 180 deg (Rev 4) combined with the user's
 // "turn screen upside down" setting, saved in NVS ("ui"/"flip")
 static bool g_rot180 = false;
+
+// LVGL flush callback
+// LVGL 9.1's lv_display_set_rotation does not rotate the rendered pixels, so
+// 180 deg is done here: reverse the block (stride == width, LV_DRAW_BUF_STRIDE_ALIGN 1)
+// and draw it at the mirrored position.
+static void lvgl_flush_cb(lv_display_t *disp, const lv_area_t *area, uint8_t *px_map) {
+  uint32_t w = (area->x2 - area->x1 + 1);
+  uint32_t h = (area->y2 - area->y1 + 1);
+  uint16_t *px = (uint16_t *)px_map;
+
+  if (g_rot180) {
+    std::reverse(px, px + w * h);
+    gfx->draw16bitRGBBitmap((SCREEN_WIDTH - 1) - area->x2, (SCREEN_HEIGHT - 1) - area->y2, px, w, h);
+  } else {
+    gfx->draw16bitRGBBitmap(area->x1, area->y1, px, w, h);
+  }
+  lv_display_flush_ready(disp);
+}
 static bool loadFlipSetting() {
   Preferences p;
   bool f = true;   // default: cable side is the top of the picture (Setup can flip it)
@@ -261,15 +271,10 @@ static void lvgl_touch_read_cb(lv_indev_t *indev, lv_indev_data_t *data) {
   // Update last seen time whenever we detect touch
   if (finger_detected_now) {
     last_touch_seen = now;
-    // LVGL 9.1.0's lv_display_set_rotation rotates rendering output but does NOT
-    // auto-transform touch input coordinates. Manual flip needed for V4 (180°).
-    if (g_rot180) {
-      last_x = (SCREEN_WIDTH - 1) - x[0];
-      last_y = (SCREEN_HEIGHT - 1) - y[0];
-    } else {
-      last_x = x[0];
-      last_y = y[0];
-    }
+    // Raw panel coordinates: LVGL 9.1 mirrors touch itself for ROTATION_180
+    // (indev_pointer_proc), so no manual flip here
+    last_x = x[0];
+    last_y = y[0];
     
     // NEW: Notify screen manager of touch (for NTM wake)
     if (screenMgr) {
