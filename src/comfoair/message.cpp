@@ -599,6 +599,30 @@ namespace comfoair {
     return success;
   }
 
+  bool ComfoMessage::requestFanSpeed() {
+    Serial.println("ComfoMessage: Requesting fan speed (RTR for PDOID 65)");
+
+    // PDOID 65 = fan_speed
+    // CAN ID: (65 << 14) | 0x41 = 0x00104041
+
+    CAN_FRAME rtr_message;
+    rtr_message.id = 0x00104041;
+    rtr_message.extended = true;
+    rtr_message.rtr = true;
+    rtr_message.length = 0;
+    memset(rtr_message.data.byte, 0, 8);
+
+    bool success = CAN0.sendFrame(rtr_message);
+
+    if (success) {
+      Serial.println("ComfoMessage: Fan speed request sent (RTR to 0x00104041)");
+    } else {
+      Serial.println("ComfoMessage: Fan speed request failed (no CAN ACK)");
+    }
+
+    return success;
+  }
+
 
   bool ComfoMessage::setTime(uint32_t secondsSince2000) {
     Serial.printf("ComfoMessage: Setting device time to %u seconds since 2000-01-01\n", secondsSince2000);

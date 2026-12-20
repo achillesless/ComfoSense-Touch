@@ -36,6 +36,7 @@ namespace comfoair {
       void requestBypassStatus();      // PDOID 66  - Bypass activation mode
       void requestOperatingMode();     // PDOID 49  - Operating mode
       void requestTempProfile();       // PDOID 67  - Temperature profile
+      void requestFanSpeed();          // PDOID 65  - Fan speed (0-3)
       
     private:
       CAN_FRAME canMessage;

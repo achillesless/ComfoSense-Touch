@@ -36,6 +36,7 @@ public:
     
     // Getters
     uint8_t getCurrentFanSpeed() { return current_fan_speed; }
+    bool isFanSpeedKnown() { return fan_speed_known; }      // true once the unit reported its speed
     bool isBoostActive() { return boost_timer_active; }
     uint8_t getCurrentTempProfile() { return current_temp_profile; }
     int getRemainingBoostMinutes();  // Returns minutes remaining in boost
@@ -47,6 +48,7 @@ private:
     
     // Current state
     uint8_t current_fan_speed;     // 0-3 (actual fan speed)
+    bool fan_speed_known = false;  // current_fan_speed is a placeholder until CAN reports it
     uint8_t speed_before_boost;    // Speed to return to after boost ends
     uint8_t current_temp_profile;  // 0=NORMAL, 1=HEATING, 2=COOLING
     

@@ -313,6 +313,7 @@ void ControlManager::processPendingCommands() {
 void ControlManager::updateFanSpeedFromCAN(uint8_t speed) {
     last_can_feedback = millis();
     demo_mode = false;
+    fan_speed_known = true;
     
     // Only update if speed actually changed AND we're not in an active boost
     // (During boost, we control the speed locally)

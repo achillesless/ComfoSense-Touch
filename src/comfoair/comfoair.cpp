@@ -232,6 +232,15 @@ namespace comfoair {
     #endif
   }
 
+  void ComfoAir::requestFanSpeed() {
+    #if defined(REMOTE_CLIENT_MODE) && REMOTE_CLIENT_MODE
+      Serial.println("ComfoAir: requestFanSpeed() not supported in Remote Client Mode");
+    #else
+      Serial.println("ComfoAir: Requesting fan speed via CAN...");
+      comfoMessage.requestFanSpeed();
+    #endif
+  }
+
   void ComfoAir::setup() {
 
     
@@ -383,6 +392,7 @@ namespace comfoair {
         } else if (slow_data_request_initialized && now_ms - last_slow_data_request >= 600000) {  // 10 min
           // Time to start a new cycle
           Serial.println("ComfoAir: Starting slow data request cycle (non-blocking)...");
+          requestFanSpeed();     // first: the schedule needs it, and the unit only broadcasts it on change
           requestFilterDays();
           last_slow_data_step_time = now_ms;
           slow_data_step = 1;

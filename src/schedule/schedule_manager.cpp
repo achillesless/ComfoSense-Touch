@@ -49,7 +49,7 @@ static bool smoke_now_active() {
 ScheduleManager::ScheduleManager()
     : control(nullptr), mqtt(nullptr), applied(STATE_UNKNOWN), smoke_now_until(0),
       skip_until(0), last_eval(0), last_publish(0), defer_since(0),
-      publish_pending(false), test_offset(0) {
+      restore_level(SCHEDULE_NORMAL_LEVEL), publish_pending(false), test_offset(0) {
     settings.enabled = SCHEDULE_ENABLED;
     settings.normal_level = SCHEDULE_NORMAL_LEVEL;
     settings.smoke_level = SCHEDULE_SMOKE_LEVEL;
@@ -180,8 +180,8 @@ void ScheduleManager::apply(State s) {
     int level = -1;
     switch (s) {
         case STATE_SMOKE:  level = settings.smoke_level; break;
-        case STATE_NORMAL: level = settings.normal_level; break;
-        case STATE_IDLE:   level = (applied == STATE_SMOKE) ? settings.normal_level : -1; break;
+        case STATE_NORMAL:
+        case STATE_IDLE:   level = (applied == STATE_SMOKE) ? restore_level : -1; break;
         default: break;
     }
 
@@ -196,8 +196,10 @@ void ScheduleManager::apply(State s) {
             if (millis() - defer_since < MAX_DEFER_MS) return;
         }
         defer_since = 0;
+        if (s == STATE_SMOKE && applied != STATE_SMOKE)
+            restore_level = control->isFanSpeedKnown() ? control->getCurrentFanSpeed() : settings.normal_level;
         Serial.printf("Schedule: %s -> setting speed %d\n",
-                      s == STATE_SMOKE ? "Smoke mode" : "Normal", level);
+                      s == STATE_SMOKE ? "Smoke mode" : "Smoke ended", level);
         control->applyScheduledSpeed((uint8_t)level);
     } else if (level < 0) {
         defer_since = 0;

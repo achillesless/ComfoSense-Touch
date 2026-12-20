@@ -11,10 +11,10 @@
 // daily time window (only in selected months). Settings are stored in flash
 // (NVS) and can be changed from the touchscreen, the web page and MQTT.
 //
-// Speed changes are only sent at transitions (window start/end, boot,
-// settings change), so a manual speed change on the touchscreen is never
-// overridden until the next transition. A manual +/- during an active smoke
-// window ends smoke mode for the rest of that window.
+// Speed changes are only sent when smoke starts and ends (and on a settings
+// change during smoke). The unit's speed when smoke starts is put back when it
+// ends (normal_level if that speed was not known). A manual +/- during an
+// active smoke window ends smoke mode for the rest of that window.
 // ============================================================================
 
 namespace comfoair {
@@ -74,6 +74,7 @@ private:
     unsigned long last_eval;
     unsigned long last_publish;
     unsigned long defer_since;  // physical boost in progress -> defer
+    uint8_t restore_level;      // unit's speed when smoke started, put back after
     bool publish_pending;
     long test_offset;
 
